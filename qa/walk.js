@@ -1,5 +1,5 @@
 // Runs only in QA builds. It never calls demoSetup, expectedFields or alters an answer.
-window.labQA.walk=function(id,j,i,device){
+window.labQA.walk=function(id,j,i,device,frequency){
  const must=(cond,why)=>{if(!cond)throw Error(why+' · '+$('note').textContent.slice(0,150))};
  function press(key){
   const root=$('dialog').open?$('dialog'):document;
@@ -29,7 +29,7 @@ window.labQA.walk=function(id,j,i,device){
  if(isAC()||circ.dcGen){
   act('genMenu');
   field('formWave',isAC()?'Sine':'DC');field('formOffset',isAC()?0:t.gate);
-  if(isAC()){field('formAmp',t.pp);field('formHz',t.f)}
+  if(isAC()){field('formAmp',generatorVpp(circ,t));field('formHz',frequency??t.f)}
   press('applyGen');must(!$('dialog').open,'generator did not accept inputs')
  }
  let wires=Array(8).fill(0);
@@ -76,6 +76,10 @@ window.labQA.walk=function(id,j,i,device){
  const before={display:!isAC()?shown:[read(0,4),read(1,4),read(1,1)],answer};
  enter();must(!!record[k],'grade refused '+JSON.stringify(before)+' / '+$('feedback')?.textContent);
  const row=record[k];
+ if(t.rect){
+  must(Math.abs(row['Vin tại KIT (Vpp)']-t.pp)<.001&&row['Cài máy (Vpp)']>t.pp,'incorrect input at load');
+  must(row['Vin yêu cầu (Vpp)']===t.pp,'wrong rectifier target')
+ }
  must(!Object.values(row).some(x=>String(x).includes('NaN')||String(x).includes('Infinity')),'invalid row');
  if($('dialog').open)shut();
  return {k,...before}

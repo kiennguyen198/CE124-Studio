@@ -57,12 +57,19 @@ function flatParts({c,board,ink,trace,dot2,word},parts){
 }
 function flatState(c){
  const q=boardKit(lab);
+ for(const j of [plugged,otherJack].filter(Boolean)){
+  const [x,y,v]=q.J[j];
+  c.save();c.translate(x,y);if(v)c.rotate(Math.PI/2);
+  c.fillStyle='#eee8d8';c.strokeStyle='#695e54';c.lineWidth=2;c.fillRect(-23,-17,46,36);c.strokeRect(-23,-17,46,36);
+  for(const d of [-1,1]){c.beginPath();c.moveTo(d*8,1);c.lineTo(d*8,-29);c.strokeStyle=d<0?'#cf4338':'#080b10';c.lineWidth=6;c.stroke()}
+  c.fillStyle=railOn(j===circ.j?circ.ps:5)?'#149969':'#585957';c.fillRect(-12,9,24,5);c.restore()
+ }
  for(let [k,[x,y,v]] of [...Object.entries(q.H),...Object.entries(q.vol||{}).map(([i,pos])=>['H'+i,pos])]){
   const select=k.startsWith('H');c.save();c.translate(x,y);if(v)c.rotate(Math.PI/2);
   c.fillStyle='#18191e';c.fillRect(-22,-13,44,26);
   c.fillStyle='#ebc977';for(let u of select?[-16,0,16]:[-10,10])c.fillRect(u-3,-4,6,8);
   if(select||!opened.has(Number(k))){
-   let dx=select?(+k.slice(1)===circ.vH&&selectPort===5?9:-9):0;
+   let dx=select?(+k.slice(1)===circ.vH&&selectPort===5?9:-9)*(v?-1:1):0;
    c.fillStyle='#34373e';c.strokeStyle='#80878d';c.lineWidth=1.25;c.fillRect(dx-16,-12,32,24);c.strokeRect(dx-16,-12,32,24);
    c.fillStyle='#7cd4ad';c.fillRect(dx-10,-8,20,4);
   }

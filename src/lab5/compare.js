@@ -4,40 +4,39 @@ function refCase(cases=referenceData){
 }
 function offsetHint(){
  let result=refCase();if(result)return result.o;
- let a=Math.abs(wanted()),v=aim.v;
- return Math.sign(wanted())*Math.min(10-v/2,5.25/a,Math.max(v,v/2+1/a))
+ const [lo,hi]=offsetRange5(aim),margin=(hi-lo)/2;
+ return Math.sign(wanted())*Math.min(hi-margin,Math.max(aim.v,lo+Math.min(margin,.4/Math.abs(wanted()))))
 }
 function offsetLab(){
  let a=wanted(),v=aim.v,b=+fmt(offsetHint()),ref=refCase(),edge=refCase(edgeData),touch=Math.sign(a)*v/2,max=Math.min(10-v/2,Math.max(2,Math.ceil(Math.abs(b)*1.55),Math.ceil(Math.abs(cg().o))));
- popup('Thử offset','<div id="contextLab"><b>Hình '+kind+' · '+(kind===1?'Đảo':'Không đảo')+'</b><span>Rf '+aim.r+' Ω　 A '+fmt(a)+'　 '+v+' Vpp　 '+aim.f+' Hz</span></div><canvas id="plot2" width="1160" height="432" aria-label="Hai chu kỳ của Vin và Vout trên cùng trục điện áp"></canvas><div id="ranges"></div><div id="shiftBox"><input type="range" id="shift2" min="-'+max+'" max="'+max+'" step="any" aria-label="Offset theo volt"><div class="line"><b id="offset2"></b><button id="zero2">Về 0 V</button><button id="edge2">Chạm đáy · '+fmt(touch)+' V</button><button class="primary" id="try2">Thử '+fmt(b)+' V</button></div></div><p id="why2"></p><div id="spiceRef" hidden></div><small>Vàng là Vin, xanh là Vout theo mô hình 0–10,5 V của web. Nét đứt xám là phần vượt giới hạn. Thử ở đây giữ nguyên cài đặt máy phát.</small>');
- const s=$('shift2'),c=$('plot2').getContext('2d'),limit=x=>clamp(x,0,10.5);
+ popup('Thử offset','<div id="contextLab"><b>Hình '+kind+' · '+(kind===1?'Đảo':'Không đảo')+'</b><span>Rf '+aim.r+' Ω　 A '+fmt(a)+'　 '+v+' Vpp　 '+aim.f+' Hz</span></div><canvas id="plot2" width="1160" height="432" aria-label="Hai chu kỳ của Vin và Vout trên cùng trục điện áp"></canvas><div id="ranges"></div><div id="shiftBox"><input type="range" id="shift2" min="-'+max+'" max="'+max+'" step="any" aria-label="Offset theo volt"><div class="line"><b id="offset2"></b><button id="zero2">Về 0 V</button><button id="edge2">Chạm đáy · '+fmt(touch)+' V</button><button class="primary" id="try2">Thử '+fmt(b)+' V</button></div></div><p id="why2"></p><div id="spiceRef" hidden></div><small>Vàng là Vin tại KIT, xanh là Vout với máy phát 50 Ω nối tiếp. Nét đứt là dự đoán trước khi xén. Chấm tím là LTspice với nguồn lý tưởng. Thử ở đây giữ nguyên cài đặt máy phát.</small>');
+ const s=$('shift2'),c=$('plot2').getContext('2d'),model=stage5(kind,aim.r),at=e=>model.point(e);
  function draw(){
-  let o=+Number(s.value).toFixed(5),m=a*o,q=Math.abs(a)*v/2,l=m-q,u=m+q,low=limit(l),high=limit(u);
-  const touchesLow=Math.abs(l)<1e-9,touchesHigh=Math.abs(u-10.5)<1e-9;
+  let o=+Number(s.value).toFixed(5),{lo:l,hi:u,clip:clipped,undefinedInput}=model.span(v,o);
+  const [low,high]=[at(o-v/2).vo,at(o+v/2).vo].sort((x,z)=>x-z);
+  const touchesLow=Math.abs(o-touch)<1e-9;
   const sample=[ref,edge].find(r=>r&&Math.abs(o-r.o)<1e-7);
-  const clipped=l< -1e-9||u>10.5+1e-9;
   let lo=Math.min(-.55,o-v/2,l),hi=Math.max(1.4,o+v/2,u),dy=(hi-lo)*.09;lo-=dy;hi+=dy;
   let y=z=>387-359*(z-lo)/(hi-lo);
   c.clearRect(0,0,1160,432);c.font='22px Segoe UI';c.setLineDash([]);c.lineWidth=1;
   for(let i=0;i<=8;i++){c.fillStyle='#1e374c';c.fillRect(92+i*130,21,1,371)}
   for(let j=0;j<=6;j++){c.fillStyle='#1e374c';c.fillRect(92,24+j*60,1040,1)}
-  for(let z of [0,10.5])if(z<=hi){c.fillStyle='#afc6d6';c.fillText(z+' V',8,y(z)+7);c.fillRect(92,y(z),1040,2)}
+  for(let z of [+model.floor.toFixed(2),+model.ceiling.toFixed(2)])if(z<=hi){c.fillStyle='#afc6d6';c.fillText(z+' V',8,y(z)+7);c.fillRect(92,y(z),1040,2)}
   c.fillStyle='#9bb1c5';c.fillText('0',87,420);c.fillText('T',606,420);c.fillText('2T',1105,420);
   let vin=t=>o+v/2*Math.sin(t*Math.PI*4);
-  for(let [color,width,fn,dash] of [['#ffda63',4,vin,[]],['#a0afbd',3,t=>a*vin(t),[9,8]],['#64dbff',5,t=>limit(a*vin(t)),[]]]){
+  for(let [color,width,fn,dash] of [['#ffda63',4,t=>at(vin(t)).vi,[]],['#a0afbd',3,t=>at(vin(t)).ideal,[9,8]],['#64dbff',5,t=>at(vin(t)).vo,[]]]){
    c.setLineDash(dash);c.beginPath();c.lineWidth=width;c.strokeStyle=color;
    for(let j=0;j<=1040;j++)c.lineTo(92+j,y(fn(j/1040)));c.stroke()
   }
   if(sample){c.fillStyle='#dfaeff';for(let j=0;j<=720;j+=20){c.beginPath();c.arc(92+j*1040/720,y(sample.trace[j%360]),4.1,0,Math.PI*2);c.fill()}}
   let range=(x,z)=>fmt(x)+' → '+fmt(z)+' V';
   $('offset2').textContent='Offset '+fmt(o)+' V';
-  $('ranges').innerHTML='<b style="color:#ffda63">Vin　'+range(o-v/2,o+v/2)+'</b><b style="color:#64dbff">Vout　'+range(low,high)+'</b>';
-  const limitNote=clipped?'Sóng bị xén phía trên 10,5 V. Giảm độ lớn offset.':
-   touchesLow?'Đáy Vout chạm 0 V. Tăng độ lớn offset để qua bước 3.':
-   touchesHigh?'Đỉnh Vout chạm 10,5 V. Giảm độ lớn offset để qua bước 3.':'Vout nằm trong vùng làm việc của web.';
+  $('ranges').innerHTML='<b style="color:#ffda63">Vin　'+range(at(o-v/2).vi,at(o+v/2).vi)+'</b><b style="color:#64dbff">Vout　'+(undefinedInput?'—':range(low,high))+'</b>';
   const verb=a<0?'âm hơn':'dương hơn';
-  $('why2').textContent=(l< -1e-9?'Sóng bị xén phía dưới 0 V. Chỉnh offset '+verb+'.':limitNote)+' Web tính được '+fmt(high-low)+' Vpp.';
-  $('why2').className=clipped||touchesLow||touchesHigh?'warn':'';
+  const limitNote=l<=model.floor?(touchesLow?'Theo lý thuyết đáy chạm 0 V. ':'')+'Sóng bị xén phía dưới, gần '+low.toFixed(2)+' V. Chỉnh offset '+verb+'.':
+   clipped?'Đỉnh Vout chạm giới hạn ≈ '+model.ceiling.toFixed(2)+' V. Giảm độ lớn offset.':'Vout nằm trong vùng làm việc của web.';
+  $('why2').textContent=undefinedInput?beyondModel5(kind):limitNote+' Tại KIT ≈ '+fmt(high-low)+' Vpp.';
+  $('why2').className=clipped?'warn':'';
   for(const [id,x] of [['zero2',0],['edge2',touch],['try2',b]])$(id).setAttribute('aria-pressed',String(Math.abs(o-x)<1e-7));
   $('spiceRef').hidden=!ref;
   if(sample){
@@ -52,7 +51,7 @@ function offsetLab(){
 function referencePanel(){
  let ref=refCase();if(!ref)return '';
  let [input,output,abs,min,max]=ref.values;
- return '<div id="spiceRef"><b>Đối chiếu LTspice · LM358</b>　Offset '+ref.o+' V<table><tr><th>Nguồn</th><th>Vin (Vpp)</th><th>Vout (Vpp)</th><th>A</th></tr><tr><td>Lý thuyết</td><td>'+aim.v+'</td><td>'+fmt(aim.v*Math.abs(wanted()))+'</td><td>'+fmt(wanted())+'</td></tr><tr><td>LTspice</td><td>'+input.toFixed(4)+'</td><td>'+output.toFixed(4)+'</td><td>'+(Math.sign(wanted())*abs).toFixed(4)+'</td></tr></table>Vout từ '+min.toFixed(3)+' đến '+max.toFixed(3)+' V. Đây là kết quả chạy sẵn cho đúng bộ thông số trên.</div>'
+ return '<div id="spiceRef"><b>Đối chiếu LTspice · LM358</b>　Offset '+ref.o+' V<table><tr><th>Nguồn</th><th>Vin (Vpp)</th><th>Vout (Vpp)</th><th>A</th></tr><tr><td>Lý thuyết</td><td>'+aim.v+'</td><td>'+fmt(aim.v*Math.abs(wanted()))+'</td><td>'+fmt(wanted())+'</td></tr><tr><td>LTspice</td><td>'+input.toFixed(4)+'</td><td>'+output.toFixed(4)+'</td><td>'+(Math.sign(wanted())*abs).toFixed(4)+'</td></tr></table>Vout từ '+min.toFixed(3)+' đến '+max.toFixed(3)+' V. File .asc đã chạy với nguồn lý tưởng. '+lineModel5(aim.v,aim.r,kind)+'</div>'
 }
 
 // Read the same canvas textures used by the devices, without recomputing a signal.

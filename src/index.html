@@ -57,6 +57,11 @@ svg{width:19px;height:19px;vertical-align:middle;flex:none;fill:none;stroke:curr
 @media(max-width:680px){.top nav a{display:none}.end a{display:block}.end{row-gap:9px}.opening{align-items:end;min-height:0}.opening>img{width:100%;height:100%;object-position:60% 45%}.opening:before{background:linear-gradient(0deg,#102330 0%,#102330f5 24%,#102330ca 46%,transparent 89%)}.opening:after{display:none}.hero{max-width:none;width:100%;padding:105px 18px 18px}.hero h1{font-size:clamp(24px,6.3vw,32px);margin:6px 0}.hero p{max-width:100%;font-size:14px}.hero .eyebrow{font-size:10px}.hero .btn{margin-top:15px;padding:.52em .85em;font-size:14px}.top{padding-block:13px}.top nav{font-size:13px}.top button{padding:.48em .64em}.cards{gap:12px}.cardtext h3{font-size:17px}.cardtext p{font-size:13px}.cardtext{padding:11px 13px 14px}.cardtext b{font-size:11px}.cardtext em{font-size:11.5px}.cardtext>span svg{width:16px;height:16px}#headRow .lite{font-size:12px}#headRow h2{font-size:19px}}
 @media(max-width:510px){.cards{grid-template-columns:1fr}.cards a{flex-direction:row;border-radius:12px}.cards img{width:34%;aspect-ratio:auto;object-fit:cover;border:0;min-height:126px}.cards a:nth-child(2) img{object-position:22% 50%}.cardtext em{padding-top:8px}.cardtext h3{margin:1px 0 5px}.top .logo{gap:6px}.top .logo strong{font-size:14px}.top .logo img{width:32px;height:32px}}
 @media(prefers-reduced-motion:reduce){.cards a:hover{transform:none}}
+.bonus{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;margin-top:15px;background:#132b39;border:1px solid #355161;border-radius:14px;padding:14px 18px;font-size:15px}
+.bonus>span{color:#b7cbd6;margin-right:auto}
+.bonus a{border-radius:7px;background:#203f4e;color:#86ebd3;padding:8px 13px;font-weight:600}
+.bonus a:hover{background:#315368}
+@media(max-width:650px){.bonus{font-size:14px;gap:8px;padding:12px}.bonus>span{width:100%}.bonus a{padding:9px}.bonus a span{display:none}}
 </style>
 </head>
 <body>
@@ -76,10 +81,13 @@ svg{width:19px;height:19px;vertical-align:middle;flex:none;fill:none;stroke:curr
  </section>
  <div id="headRow"><h2>Chọn bài thực hành</h2><label class="lite" title="Bàn nhẹ cho cả 5 lab, dùng được khi máy thiếu WebGL."><input id="lite" type="checkbox">Bàn 2D cho cả 5 lab</label></div>
  <section class="cards" id="labs" aria-label="Danh sách các lab"></section>
+ <div class="bonus"><strong>Lab 05 · Theo phiếu</strong><span>Khuếch đại và ba mạch mở rộng 2D</span><a id="hdLink" href="lab5.html#hdth">Bảng 2 và 4 <span>↗</span></a>
+ <a href="lab5-extra.html#cmp">So sánh <span>↗</span></a><a href="lab5-extra.html#adc">ADC <span>↗</span></a><a href="lab5-extra.html#wien">Cầu Wien <span>↗</span></a></div>
  <noscript>Bật JavaScript để mở các bài thực hành.</noscript>
 </main>
 <div class="end"><span>Số liệu mô phỏng dùng để luyện tập. Phiếu đo được lưu trên thiết bị này.</span><a href="resources/CE124-Lab5-LM358.zip" download>Tải LTspice cho Lab 5</a><button id="about">Tài liệu và giới hạn mô phỏng</button></div>
 <dialog id="info"><div class="modalTop"><h2 id="title"></h2><button id="cancel">Đóng ×</button></div><section class="dialogText" id="details"></section></dialog>
+<!-- progress-store -->
 <script>
 'use strict';
 const by=id=>document.getElementById(id);
@@ -91,8 +99,8 @@ const labs=[
  ['JFET và MOSFET','Quét điện áp cổng và so sánh sóng ra tại năm điểm A–E.','Đường tải và điểm Q'],
  ['Op-amp','Chỉnh Rf, chọn offset và đo độ lợi mạch đảo, không đảo.','Hai mạch LM358']
 ];
-const get=key=>{try{return localStorage.getItem('ce124.studio.v1.'+key)}catch{return null}};
-const save=(k,v)=>{try{localStorage.setItem('ce124.studio.v1.'+k,v)}catch{}};
+const get=key=>{try{return progressStore.getItem('ce124.studio.v1.'+key)}catch{return null}};
+const save=(k,v)=>{try{progressStore.setItem('ce124.studio.v1.'+k,v)}catch{}};
 const arrow='<svg viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg>';
 const film='<svg viewBox="0 0 24 24"><rect x="2" y="4.5" width="20" height="15" rx="3"/><path d="m10 9 5 3-5 3z"/></svg>';
 const pulse='<svg viewBox="0 0 24 24"><path d="M1 12h4l3-8 5 16 3-11 2 3h5"/></svg>';
@@ -101,6 +109,7 @@ function paint(){
  const last=Number(get('last')),can=last>=1&&last<=5;
  by('resume').firstElementChild.textContent=can?'Mở lại Lab 0'+last:'Bắt đầu Lab 01';
  by('resume').href=link(can?last:1);
+ by('hdLink').href=link(5)+'#hdth';
  by('labs').innerHTML=labs.map(([name,info,note],i)=>{
   let n=i+1,rows=0;
   try{rows=Object.keys(JSON.parse(get('lab'+n))?.record||{}).length}catch{}

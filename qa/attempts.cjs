@@ -51,8 +51,13 @@ const cards=[[1,3000,1,60,-1],[2,3000,1,60,1],[1,2000,1.5,100,-1.5],[2,1000,2,50
    for(let j of [0,1]){await p.selectOption('#qch'+j,String(j));await p.selectOption('#qt'+j,'4')}
    await press('#apply5');await stage(6,true);
    await press('#probeSwitch2');await stage(5,true);A.match(await val('#issue5'),/CH2/);await press('#probeSwitch2');await stage(6,true);
-   await fill('vi',v);await fill('vo',out);await fill('ag',a);await press('#check');await stage(7);A.match(await val('#result'),/Đúng/);
-   console.log('PASS thăm',ticket,pads.join('–'),reading,'Vpp',v,out,'A',a);
+   if(k===1){
+    await fill('vi',v);await fill('vo',out);await fill('ag',a);await press('#check');await stage(6,true);
+    A.match(await val('#result'),/tại KIT/);
+   }
+   const ratio=k===1?1000/1050:1;
+   await fill('vi',(v*ratio).toPrecision(3));await fill('vo',(out*ratio).toPrecision(3));await fill('ag',a);await press('#check');await stage(7);A.match(await val('#result'),/Đúng/);
+   console.log('PASS thăm',ticket,pads.join('–'),reading,'Vpp',v*ratio,out*ratio,'A',a);
    if(ticket===1||ticket===8)await shot('audit/exam-'+ticket);
   }
   A.deepEqual(errors,[]);

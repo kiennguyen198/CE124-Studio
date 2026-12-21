@@ -34,6 +34,34 @@ THỬ NHANH TRONG LAB 1–4
   Nếu VOM hiện OL, kiểm tra cặp chân và chiều que trước khi nhập OL.
 • MOSFET dùng mô hình tĩnh. Khi đo diode thân, mô hình giữ VGS bằng 0.
 
+• Khi đo R nhỏ, chập hai que ở cùng một pad, dùng REL hoặc NULL rồi đo lại.
+  Cột danh định là trị số ghi trên linh kiện. Nhập số đang hiện trên VOM.
+
+ĐO TRÊN KIT LAB 2–4
+• Lab 2, tại mỗi nấc POT đo R khi đã ngắt và rút nguồn, sau đó cấp lại
+  để đo V, VD. Giữ POT không đổi. Dòng qua nhánh là (V − VD) / R.
+  Chỉnh lưu cầu trên ảnh KIT có T18 (+), T17 (−), ngược số trong PDF.
+  Với đầu dò thường, dùng bài Math, cả hai mass cùng về T16. Không kẹp
+  mass vào hai nút khác điện thế. CH2 vi sai là bài đo ảo.
+  Các mức 12, 9, 6 và 3 Vpp là Vin tại KIT trong bản luyện. Cài máy
+  theo gợi ý rồi kiểm tra CH1 sau khi nối tải. Máy phát HiZ vẫn có 50 Ω
+  nối tiếp. Ví dụ, muốn có 12 Vpp ở cầu toàn kỳ, thử đặt 16,461 Vpp
+  trong mô hình. Với bán kỳ, đỉnh dương và âm có thể không đối xứng.
+• Lab 3, mở Jumper để dùng hai giắc. CE1 dùng J1 (12 V) và J2 (5 V).
+  CE2 dùng J3 (12 V) và J4 (5 V). CC dùng J6 (12 V) và J5 (5 V).
+  H1, H2 hoặc H3 chọn đúng một mức. Tắt Output và cả hai công tắc trước
+  khi đổi H. Bấm nút nguồn nhanh để bật nhánh đã chọn.
+  Đo dòng bằng cách mở đúng HD trên nhánh, mắc VOM nối tiếp, cấp lại
+  nguồn. Ngắt nguồn và trả jumper trước khi chuyển sang phép đo khác.
+  Ở 10 kHz, bản luyện hiểu biên độ là V đỉnh. CE1 dùng 20 mVpp,
+  CE2 dùng 200 mVpp và CC dùng 1 Vpp. Xem Vin tại KIT trên CH1.
+  Trong Phiếu đo, mở Ghép phiếu DC và AC để xem thông số đã tính.
+• Lab 4, theo từng điểm A–E, giữ POT khi đo VGS, VDS, VRD và ID.
+  Đối chiếu ID đo nối tiếp với VRD/RD. Khi khảo sát Q2, đối chiếu điện áp
+  đặt với điện áp VGS đo ở mức cao. Từng MOSFET có ngưỡng khác nhau.
+• Mở Phiếu đo để xem bảng ghép. Chỉ những điểm có đủ số đo ở cùng
+  thiết lập mới vào bảng. Ảnh mẫu và số của nhóm khác được ghi riêng.
+
 THỰC HÀNH LAB 5
 • Bấm “Tự lắp” để bắt đầu. Chọn Hình 1 (đảo) hoặc Hình 2 (không đảo).
   Ở bước dự đoán, POT = Rf − 100 Ω. Với Ri = 1 kΩ, độ lợi mạch đảo là
@@ -46,10 +74,11 @@ THỰC HÀNH LAB 5
   Ví dụ Rf = 3 kΩ thì đo riêng POT được 2,9 kΩ. Nhấc cả hai que để khóa POT.
   Muốn chỉnh lại, bấm “Mở khóa POT”.
 • Chọn Sine, HiZ và đặt đúng Hz, Vpp. Chọn offset để hai đỉnh ngõ ra nằm
-  trong vùng làm việc. Web mô phỏng giới hạn 0 đến 10,5 V với nguồn đơn 12 V.
-  Vào “Thử offset” rồi chọn “Chạm đáy” để so với mức gợi ý. Với 10 thăm mẫu,
-  chấm tím thể hiện kết quả LTspice chạy sẵn. Ở gần giới hạn, mô hình LM358
-  có thể xén sóng sớm hơn đường lý tưởng trên web.
+  trong vùng làm việc. LM358 nguồn đơn 12 V có giới hạn ngõ ra tùy tải.
+  Dùng “Thử offset” để so sánh. Chấm tím là dữ liệu LTspice với nguồn
+  lý tưởng ở các thăm mẫu. Bàn đo tính cả trở kháng 50 Ω của máy phát.
+  Với Hình 1 ở vùng tuyến tính, nếu đặt 1 Vpp, Vin trên KIT xấp xỉ
+  0,952 Vpp. Lấy số đo CH1 để tính A. Đổi Scale không sửa được xén thật.
 • “Thử CH1” nối trực tiếp máy phát với kênh 1 của hiện sóng trên bàn ảo.
   Để dây tín hiệu rời KIT, tắt Output, bấm “Thử CH1”, bật Output rồi bấm
   Auto Set ở hiện sóng. Khi bước 4 đã đạt, tắt Output và bấm “Rời thử CH1”.
@@ -61,11 +90,27 @@ THỰC HÀNH LAB 5
 • Có thể bấm tên nhóm dây phía dưới để mở nhanh bảng điều khiển thiết bị.
   Dùng “Chọn chân” nếu khó bấm vào mạch. Bấm “Làm lại” để đặt lại bài hiện tại.
 
+LAB 5 THEO PHIẾU
+• Tại trang đầu chọn Bảng 2 và 4. Bảng 2 đo cả Rf trước khi ghi sóng.
+  Bảng 4 chỉnh theo Vout mục tiêu, ghi sóng rồi tắt Output và nguồn để
+  đo Rf. Mốc đề xuất có thể đổi. Vin đặt theo Vpp, tần số 60 Hz.
+• Ba mạch sau dùng bàn 2D có ảnh KIT. Bấm chọn giắc rồi bật công tắc
+  tương ứng. Bấm chân trên ảnh hoặc chọn theo tên. Ngắt nguồn khi đổi dây.
+• So sánh, J2 cấp ±12 V. H3 chọn −12 V để chỉnh POT3 khi H1, H2 đều
+  ở GND. Đo P1 so với P2. Sau đó chuyển H3 sang GND. J3 cấp mức 5 V,
+  J4 cấp mức 3,3 V. Nối cả ba nếu dùng đồng thời hai mức. Chọn 10 cặp.
+• ADC cần cả J5 (12 V) và J6 (5 V). Đóng HD2 để chỉnh POT5, đọc LED
+  U7, U6, U5 theo thứ tự. Tắt nguồn rồi mở HD2 để thử đầu vào từ máy phát.
+  Mức sin 12 Vpp, offset 6 V là giả định của bài. Kiểm tra dải máy thật.
+• Cầu Wien dùng J7 (±12 V). Đóng HD3, HD4, HD5, chỉnh POT6 và đo
+  T14 so với T13. Ghi tần số, tắt nguồn, nhấc đầu dò và tháo cả ba HD
+  trước khi đo hai phần của POT6 ở thang Ω.
+
 LƯU TIẾN ĐỘ
 • Tiến độ tự luyện được lưu trong trình duyệt nếu cho phép lưu dữ liệu.
   Nên dùng cùng trình duyệt, cùng thư mục. Thi thử có đồng hồ riêng và
   không thay thế bàn tự luyện. Tải lại trang không tiếp tục lượt thi đang chạy.
-• Lab 1–4 có thể xuất CSV. Lab 5 có thể lưu ảnh sóng. LTspice chạy riêng.
+• Lab 1–4 và các bảng Lab 5 có thể xuất CSV. LTspice chạy riêng.
   Các phép đo trên web dùng để luyện thao tác, không thay thế số đo trên KIT.
 
 TƯ LIỆU

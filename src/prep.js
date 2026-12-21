@@ -29,7 +29,7 @@ const warmups={
   ['Dòng qua RD','JFET có RD = 10 kΩ và VRD = 8,6 V. Tính ID.',.86,'mA','ID = VRD/RD = 8,6 / 10 = 0,86 mA.'],
   ['Chọn điểm C','Theo công thức trong phiếu JFET, VDSmax = 7,7 V và VDSmin = 0,03 V. Tính VDS tại C.',3.835,'V','C = (VDSmax − VDSmin)/2 = 3,835 V theo quy ước của phiếu.'],
   ['Khảo sát Q2','Mạch có VDD = 12 V, RD = 1 kΩ và S nối mass. Đo được VDS = 8,2 V. Tính ID.',3.8,'mA','VRD = 12 − 8,2 = 3,8 V. ID = VRD / 1 kΩ.'],
-  ['Điểm tĩnh Q3','VGS ở ngưỡng là 2,75 V, bình nguyên bắt đầu ở 3,10 V. Mốc C nằm giữa hai giá trị này. Tính VGS tại C.',2.925,'V','Lấy trung bình hai điện áp. Các giá trị trên thuộc mô hình tập, KIT thật có thể khác.'],
+  ['Điểm tĩnh Q3','VGS ở ngưỡng là 2,14 V, bình nguyên bắt đầu ở 3,47 V. Mốc C nằm giữa hai giá trị này. Tính VGS tại C.',2.805,'V','Lấy trung bình hai điện áp. Các giá trị trên thuộc mô hình tập, KIT thật có thể khác.'],
   ['Khảo sát dạng sóng','Đã thấy đủ khung sóng nhưng đỉnh tín hiệu ra bị bẹt. Thao tác nào làm thay đổi điểm tĩnh của mạch?',2,['Xoay Position','Đổi V/div','Chỉnh biến trở phân cực'],'Position và V/div chỉ đổi cách hiển thị. Trên bàn tập, tắt Output và dùng VOM kiểm tra điểm tĩnh khi chỉnh POT.']
  ]
 };

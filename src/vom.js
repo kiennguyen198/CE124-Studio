@@ -14,10 +14,10 @@ function useVm(i,build=false){
  if(!build&&ends.slice(6).some(Boolean))return say('Nhấc hai que khỏi KIT trước khi đổi VOM.');
  vmIndex=i;for(let [n,m] of vomModels.entries())m.p.visible=n===i;
  let ob=vomModels[i];sockets=ob.sockets;dialV=ob.dialV;vmMap=ob.vmMap;meterAngles=i?orangeAngles:blueAngles;
- 
+
  if(!build){vmPorts=[false,false];active=-1;cordKey='';vmGlow=false;redJack=3;vmSet(0);say('Đã đổi VOM. Bấm COM và VΩ để cắm lại hai que, rồi chọn thang đo.')}
 }
-let dialV,vmMap,psA,psB,j1,psDc;
+let dialV,vmMap,psA,psB,psDc;
 function jst(p,x,y,n=2,s=1,turn=false){
  let g=group(p,x,-y,0),w=(n*2.54+3.4);g.scale.setScalar(s);if(turn)g.rotation.z=PI/2;box(g,0,0,1.2,w,6.3,2.4,bone,.25);for(let a of [-1,1])box(g,(w/2-.44)*a,0,4,.9,6.3,7,bone,.17);
  box(g,0,2.72,4,w,.9,7.6,ivory,.18);box(g,0,-2.8,3.1,w,.7,4,bone,.12);box(g,0,3.05,6,3.8,1.1,1.2,bone,.22);
@@ -42,14 +42,14 @@ function makeSupply(){
  t(9,61,'T3');t(20,61,'T4');t(51,61,'T1');t(64,61,'T2');
  for(let [a,l] of [[12,'CE122'],[58,'CE124']]){
   rr(c,a-9,75,18,41,1,white,.34);t(a,79,l,3.4);
-  for(let j=0;j<2;j++){t(a,84+16*j,(j?'5V':'3.3V')+'–'+l,1.96);let k=jst(p,a,91+16*j,2,1.16,true);if(a===58&&j===1){psB=k;hit(p,a,-107,8,12,12,12,'Giắc CE124 · 5 V',()=>toggleJ(),{jack:true})}}
+  for(let j=0;j<2;j++){t(a,84+16*j,(j?'5V':'3.3V')+'–'+l,1.96);let k=jst(p,a,91+16*j,2,1.16,true);if(a===58&&j===1){psB=k;hit(p,a,-107,8,12,12,12,'Giắc CE124 · 5 V',()=>circ.j5||circ.ps===5?toggleJ(jackFor(5)):say('Ngõ 5 V không cấp cho mạch này.'),{jack:true})}}
   cyl(p,a,-58,2,1.6,9,0x6287bb).rotation.y=PI/2;
   for(let j=0;j<4;j++)cyl(p,a+j*1.5-2,-58,2,1.64,.53,j?0x73331c:brass).rotation.y=PI/2;
  }
  box(p,35,-101,2.1,17,49,1.9,0x375a54,.46);for(let j=0;j<6;j++)for(let x of [29,41])box(p,x,-84-j*7,3.6,3.7,2,1.6,steel,.36);
  box(p,35,-102,6,11,13,6,0x282a2f,1.5);box(p,31,-90,4,5,6,3,ink,.4);for(let j of [0,1,2])box(p,35,-113-3*j,4,8,2,2,0x968265,.45);
  t(22,123,'−12V');t(46,123,'+12V');c.save();c.translate(23,98);c.rotate(-PI/2);t(0,0,'+5V TO ±12V',2.6);c.restore();
- jst(p,35,131,3,1.25);psA=jst(p,43,16,2,1.22,true);hit(p,43,-16,9,10,12,12,'V_IN · dây hai lõi sang KIT',()=>toggleJ(),{jack:true});
+ jst(p,35,131,3,1.25);psA=jst(p,43,16,2,1.22,true);hit(p,43,-16,9,10,12,12,'V_IN · dây hai lõi sang KIT',()=>circ.ps===12?toggleJ(jackFor(12)):say('Ngõ V_IN không cấp cho mạch này.'),{jack:true});
  t(16,130,'◉    8835A',2.4);t(54,128,'◈',6);
  noise(c,9);sticker(p,35,68,0,70,136,c);hit(p,35,-68,-1,68,135,2,'Xem bo nguồn',()=>view('supply'),{back:true});
  blob(scene,-152,88,72,140,.58,.064);compact(supply);

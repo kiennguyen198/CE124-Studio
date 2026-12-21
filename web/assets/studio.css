@@ -145,3 +145,9 @@ footer{border-top:1px solid var(--rim);background:#0c1925;z-index:1}.hintbar{pad
  .vgrid .row,.scopeCommands{gap:5px}
  .vgrid button,.scopeCommands button{font-size:13px;padding-inline:7px;min-height:34px}
 }
+
+.dcac{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:10px;margin-bottom:12px;align-items:start}
+.dcac .wraptable{max-height:none}
+.dcac :is(td,th){white-space:normal;overflow-wrap:anywhere;padding:7px 8px}
+.dcac :is(td,th):not(:first-child){text-align:right}
+.dcac tbody td:first-child{color:#bdd5e5}

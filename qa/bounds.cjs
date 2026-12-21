@@ -6,6 +6,8 @@ const {start}=require('./start.cjs'),A=require('assert/strict'),fs=require('fs')
  async function ready(){await p.waitForFunction(()=>window.ready3===true,null,{timeout:40000})}
  async function calc(name,allow){
    for(let [width,height] of allow||dims){
+    // Pace large resize batches on laptops without changing any assertions.
+    if(process.env.CE124_GENTLE==='1')await p.waitForTimeout(95);
     await p.setViewportSize({width,height});await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r()))));
     const check=await p.evaluate(()=>{
      const canvas=document.querySelector('#canvas, #stage>canvas:not([hidden])'),q=el=>el.getBoundingClientRect(),w=innerWidth,h=innerHeight;
@@ -67,7 +69,7 @@ const {start}=require('./start.cjs'),A=require('assert/strict'),fs=require('fs')
      }
      console.log('Lab '+lab+' checked all examples. Cumulative units',units);
     }
-    A.equal(units,41);
+    A.equal(units,43);
   }else if(!process.env.ONLY5){
    await go('index.html');await calc('home');
    await go('ban.html?lab=3&flat=1'); await ready();await p.selectOption('#circuit','ce2');await p.selectOption('#unit','3');await click('demo');await calc('CE2');
@@ -95,5 +97,5 @@ const {start}=require('./start.cjs'),A=require('assert/strict'),fs=require('fs')
   console.log(index,'viewports checked.',errorsOnly.length,'issues (see JSON)');console.log(JSON.stringify(errorsOnly.slice(0,2)));
   if(process.env.STRICT)A.equal(errorsOnly.length,0);
   A.deepEqual(errors,[]);
- }finally{fs.writeFileSync('qa/audit/'+(process.env.LOG||'bounds')+'.json',JSON.stringify(report,null,2));await browser.close()}
+ }finally{fs.mkdirSync('qa/audit/v2',{recursive:true});fs.writeFileSync('qa/audit/v2/'+(process.env.LOG||'bounds')+'.json',JSON.stringify(report,null,2));await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

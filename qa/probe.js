@@ -1,4 +1,5 @@
 window.labQA={
+ rails:()=>({plugged,otherJack,powerOn,otherOn,selectPort,activeRail:validSupply(),powered:sys.powered,bias:sys.b?.node?.[circ.B],j12:circ.j,j5:circ.j5}),
  now:()=>({id:circ.id,lab,unitIndex,lineIndex,mode,ok:checkList().every(x=>x.ok),checks:checkList().filter(x=>!x.ok).map(x=>x.text),expected:expectedFields(),read:vmRead(),s:[read(0,4),read(1,4)],wire:ends.slice(),pot,powerOn,record:structuredClone(record),on:hasOutput(),ps:selectPort,active,look,probe:probeReal}),
  switchTask,act,connect,view,grade,switchMode,scopeMeasure,
  pin:k=>flatMode?transform(pinPlan[lab].T[asNum(k)-1]):screenPoint(anchor(markers[k])),
@@ -68,7 +69,7 @@ if(!flatMode)Object.assign(window.labQA,{
    if(!a)return null;return screenPoint(anchor(a));
   },
   targets:()=>targets.map(a=>a.userData).map(u=>[u.key||u.vmPos||u.dial||u.vmJack,typeof u.title==='function'?u.title():u.title]),
-  gs:()=>({g:G(),vmIndex,vmState,vmPorts,redJack,hold,vmTone,probeReal,menu,level:scope.level,scope,mode,look,buf,par,psOn,plugged}),
+  gs:()=>({g:G(),vmIndex,vmState,vmPorts,redJack,hold,vmTone,probeReal,menu,level:scope.level,scope,mode,look,buf,par,psOn,plugged,otherJack,otherOn,selectPort,activeRail:validSupply(),powered:sys.powered,bias:sys.b?.node?.[circ.B]}),
   verifyHits:()=>{
    let r=c3.getBoundingClientRect(),miss=[];
    const test=q=>{let [x,y]=screenPoint(anchor(q));let who=pickObject({clientX:x+r.left,clientY:y+r.top})?.userData;

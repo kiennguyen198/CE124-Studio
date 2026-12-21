@@ -25,7 +25,7 @@ function startDesk(){
  if(flat5)prepareFlat5();
  else {studio();instrumentHousing();genFace();tekFace();compact(faceG);compact(faceS);boards();cableParts()}
  initUi();setupGuide();setupQuick5();if(flat5)wireFlat5();
- setupSession5();resize();$('loading').hidden=true;window.ready3=true;marks()
+ bindTable5();setupSession5();if(location.hash==='#hdth'&&!forTable5())tablePicker5();resize();$('loading').hidden=true;window.ready3=true;marks()
 }
 
 

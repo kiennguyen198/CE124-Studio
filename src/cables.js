@@ -61,13 +61,13 @@ function cableParts(){
    hit(p,0,0,size/2,i<2?19:13,i<2?18:13,size+4,()=>leadName(i)+' · bấm để chuyển, kéo thả vào chân',()=>arm(i),{lead:i});compact(p);leadModels.push(p)
  }
  for(let i=0;i<3;i++)plugHeads.push(bncPlug(i));
- for(let i=0;i<2;i++){let head=group();box(head,0,0,0,8.8,6,9,ivory,.5);box(head,0,2.9,.7,3.9,1.3,6,bone,.27);for(let k of [-1,1])cyl(head,k*1.58,0,4.3,1.42,.77,rubber);hit(head,0,0,1,11,10,12,'Dây nguồn · V_IN sang KIT',()=>toggleJ(),{jack:true});cpower.push(head);vmHeads.push(banana(i))}
+ for(let i=0;i<4;i++){let head=group();box(head,0,0,0,8.8,6,9,ivory,.5);box(head,0,2.9,.7,3.9,1.3,6,bone,.27);for(let k of [-1,1])cyl(head,k*1.58,0,4.3,1.42,.77,rubber);hit(head,0,0,1,11,10,12,()=>i<2?'Dây nguồn · '+switchVoltage()+' V':'Dây nguồn · '+unselectedVoltage()+' V',()=>toggleJ(i<2?jackFor(switchVoltage()):otherJack),{jack:true});cpower.push(head);if(i<2)vmHeads.push(banana(i))}
  addNotebook();wiresReady=true
 }
 const anchor=(obj,z=0,x=0,y=0)=>place(obj,x,y,z);
 function reroute(){
  if(!wiresReady)return;
- let hash=JSON.stringify([ends,genPort,portOn,vmPorts,redJack,vmIndex,plugged,testing,!!drift]);if(hash==cordKey&&!drift)return;
+ let hash=JSON.stringify([ends,genPort,portOn,vmPorts,redJack,vmIndex,plugged,otherJack,selectPort,testing,!!drift]);if(hash==cordKey&&!drift)return;
  cordKey=hash;for(let t of cords.children)if(t.userData.tube)t.geometry.dispose();cords.clear();
  let wirePath=(p,r=1.9,m=blackPVC)=>tube(cords,p,r,m,drift?24:70);
  let headEnds=[],startEnds=[];
@@ -118,14 +118,22 @@ function reroute(){
  if(look==='supply')bends.push(i?[-132,14,316]:[-64,4,302],i?[-186,56,256]:[-39,68,243]);else if(inUse)bends.push(i?[-17,4,323]:[12,3,264],i?[-100,58,209]:[22,50,171]);else bends.push([-118-i*7,2.5,309+i*22],[-134-i*6,3,362+i*18],[-188-i*20,3,345+i*23]);
  wirePath([from,from.clone().add(V(2,-2,13)),...bends,anchor(leadModels[i+6],135),to],1.67,i?ink:redPVC).userData.vmwire=true
  }
- for(let h of cpower)h.visible=!!circ.ps;
- if(circ.ps){let sourceJack=(plugged===circ.j5||circ.ps===5)?psB:psA; j1=powerJacks[plugged||circ.j];
- let src=cpower[0],dest=cpower[1];src.position.copy(anchor(sourceJack,9));src.quaternion.copy(sourceJack.getWorldQuaternion(new T.Quaternion()));
- dest.position.copy(plugged?anchor(j1,9):freeTip);dest.quaternion.copy(plugged?j1.getWorldQuaternion(new T.Quaternion()):orientTip);
- for(let d of [-1,1]){let a=anchor(src,4,1.55*d),b=anchor(dest,4,1.55*d);
- let middle=plugged?[[-118,61,34+d*1.4],[-71,67,43+d*1.4],[-47+d*1.5,50,63]]:[[-115+d*1.4,31,53],[-106+d*1.4,4,102],[-112+1.5*d,4,127]];
- wirePath([a,a.clone().add(V(4,9,0)),...middle,b.clone().add(plugged?V(0,9,-3):V(-2,0,-9)),b],1.19,d<0?jwer:ink).userData.supplyWire=true
- }}
+ for(const [i,h] of cpower.entries())h.visible=!!circ.ps&&(i<2||!!otherJack);
+ if(circ.ps)for(const [i,j] of [plugged,otherJack].entries()){
+  if(i&&!j)continue;
+  const voltage=i?unselectedVoltage():switchVoltage();
+  const sourceJack=voltage===5?psB:psA,target=powerJacks[j||jackFor(voltage)];
+  const src=cpower[2*i],dest=cpower[2*i+1];
+  src.position.copy(anchor(sourceJack,9));src.quaternion.copy(sourceJack.getWorldQuaternion(new T.Quaternion()));
+  dest.position.copy(j?anchor(target,9):freeTip);dest.quaternion.copy(j?target.getWorldQuaternion(new T.Quaternion()):orientTip);
+  for(const d of [-1,1]){
+   const a=anchor(src,4,1.55*d),b=anchor(dest,4,1.55*d);
+   const path12=[[-118,61,34+d*1.4],[-71,67,43+d*1.4],[-47+d*1.5,50,63]];
+   const path5=[[-119,57,152+d*1.4],[-99,70,105+d*1.4],[-69+d*1.5,56,76]];
+   const middle=j?(voltage===5&&circ.j5?path5:path12):[[-115+d*1.4,31,53],[-106+d*1.4,4,102],[-112+1.5*d,4,127]];
+   wirePath([a,a.clone().add(V(4,9,0)),...middle,b.clone().add(j?V(0,9,-3):V(-2,0,-9)),b],1.19,d<0?jwer:ink).userData.supplyWire=true
+  }
+ }
  renderer.shadowMap.needsUpdate=true
 }
 function addNotebook(){

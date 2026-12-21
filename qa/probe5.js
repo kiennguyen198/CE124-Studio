@@ -34,7 +34,7 @@ soft(1);String(aim.v).split('').forEach(key);soft(1);soft(2);if(kind==1)key('±'
 direct();output(0);view('scope',true);autoSet();output(0);direct();
 for(let i=0;i<6;i++){if(i%2==0)arm(i);setEnd('T'+(6*(kind-1)+i+1))}
 toggleJ();togglePS(0);output(0);autoSet();tek(2);side(0);for(let i=0;i<4;i++)side(1);side(4);side(1);side(0);for(let i=0;i<4;i++)side(1);side(4);
-$('vi').value=aim.v;$('vo').value=aim.v*Math.abs(wanted());$('ag').value=wanted();grade();return mV}
+$('vi').value=sig(0).pp.toPrecision(4);$('vo').value=sig(1).pp.toPrecision(4);$('ag').value=wanted();grade();return mV}
 }
 
 lab.instrument={

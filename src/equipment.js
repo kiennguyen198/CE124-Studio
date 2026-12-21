@@ -1,14 +1,14 @@
 // Instrument and circuit state. Both the 3D views and the flat fallback use these checks.
 let lab=1,circ,unitIndex=0,lineIndex=0,mode='free',lastTab='',notes='',active=-1,
     genPort=0,portOn=[true,true],vmPorts=[true,true],redJack=3,vmState=0,hold=null,vmRel=false,scopeOff=false,
-    selectPort=12,opened=new Set(),psOn=[false,false,false,false],plugged=0,powerOn=false,
+    selectPort=12,opened=new Set(),psOn=[false,false,false,false],plugged=0,powerOn=false,otherJack=0,otherOn=false,
     ends=Array(8).fill(null),pot=0,testing=false,differential=false,gi=0,par=0,buf='',cursor=0,gm='param',
     scope,gens,slot,menu,ch,sys,record={},watch=null,examRemaining=null,previousWork,undo=[],hints=true,showNames=true,entryFeedback='',focusPin=0;
 const gen=()=>({f:1000,v:1,o:0,p:0,w:'Sine',hi:true,on:false,duty:50});
 const G=()=>gens[gi],liveGen=()=>gens[genPort<0?0:genPort],U0=()=>circ.units[unitIndex],task=()=>U0().steps[lineIndex];
 const colors=['#ffda63','#64dbff','#ff91bd','#92eda5'],leadColorsUI=['#fdab86','#b8c8d9','#ffda63','#ffda63','#6bd7ff','#6bd7ff','#ff9487','#c6dbd9'];
 const leadName=i=>['Máy phát · Đỏ','Máy phát · Đen','CH1 · Probe','CH1 · Mass','CH2 · Probe',differential?'CH2 · Vi sai −':'CH2 · Mass','VOM · Đỏ','VOM · Đen'][i];
-const groupKey=()=>circ.id+'-'+unitIndex,keyRow=()=>groupKey()+'-'+lineIndex;
+const groupKey=()=>circ.id+'-'+unitIndex,keyRow=(i=lineIndex)=>groupKey()+'-'+(U0().steps[i].slot??i);
 const liveMode=()=>mode!=='exam'||hints, isAC=()=>task().type==='ac', needsGenerator=()=>isAC()||circ.dcGen;
 const needPS=()=>!!circ.ps&&!['ohm','cap','dio'].includes(task().type);
 const wantedPS=()=>task().ps??circ.ps??0, jackFor=v=>v===5&&circ.j5?circ.j5:circ.j;
@@ -25,6 +25,13 @@ function inSeries() {
  let link=orderedLink();
  return !!link&&opened.has(link[0])&&vmPorts.every(Boolean)&&currentRange()&&keySlot()===redJack;
 }
+// On KIT 3 H1/H2/H3 routes only one of the two sockets to the stage.
+// plugged/powerOn track the selected side, otherJack/otherOn the isolated side.
+const jackPresent=j=>!!j&&(plugged===j||otherJack===j);
+const railOn=v=>switchVoltage()===v?powerOn:!!circ.j5&&otherOn;
+const switchVoltage=()=>circ.j5?selectPort:circ.ps;
+const unselectedVoltage=()=>selectPort===5?12:5;
+const socketList=()=>[plugged,otherJack].filter(Boolean).map(j=>'J'+j).join(' + ');
 function validSupply() {
  if(!circ.ps||!powerOn||!plugged)return 0;
  let v=circ.j5?selectPort:circ.ps;
@@ -82,14 +89,18 @@ function buildSystem(){
  const openCircuit=[...opened].some(h=>circ.hd.includes(h)&&!(inSeries()&&link[0]===h));
  const powered=!!v&&!openCircuit,drv=hasOutput()&&invalidGround()<0&&circ.circuit&&sameNode(0,leadAt(0),circ.circuit[0])&&circ.ground.includes(leadAt(1));
  let gate=drv?(g.w==='DC'?g.o:g.v*.5)*(g.hi?1:2):0;
- let b=network(circ,powered?v:0,pot,g.f,gate),spec=getSpectrum(circ,b,g,drv,powered);
+ const rail=powered?(circ.dcGen?12.49:v):0;
+ // All 15 readings of the Q2 example in the class report were 10 mV
+ // below the set high level. Apply this small bench offset only on Q2.
+ const actualGate=circ.dcGen?surveyVoltage(gate):gate;
+ let b=network(circ,rail,pot,g.f,actualGate),spec=getSpectrum(circ,b,g,drv,powered);
  let channels=[0,1,2,3].map(i=>{
   let x=leadAt(2+2*i),y=leadAt(3+2*i);
   if(i>1||!portOn[i]||!x||!y||invalidGround()>=0)return stats(zeroFn,g.f);
   let pos=spec.trace[x]||zeroFn,neg=spec.trace[y]||zeroFn;
-  return stats(t=>pos(t)-neg(t),circ.full&&x===18&&y===17?spec.outF:g.f);
+  return stats(t=>pos(t)-neg(t),circ.full&&changePair(x,y,18,17)?spec.outF:g.f);
  });
- return {v,g,gate,b,spec,powered,drv,openCircuit,channels};
+ return {v,rail,g,gate,b,spec,powered,drv,openCircuit,channels};
 }
 function signals(){return {f:sys.g.f,a:sys.channels,probes:probeReal.slice()}}
 function hasTrace(){
@@ -109,12 +120,17 @@ function vmMeasure(){
   let type=vmTone===2||t===11?'dio':t===5?'cap':'ohm',x=testPassive(lab,circ.id,a,b,type,pot,circ);
   if(lab===1&&type==='cap'&&a===18&&b===19)return {err:'C2 đang ngược cực. Đặt que đỏ ở T19 (+) và que đen ở T18 (−).'};
   if(x==null)return {ol:true,type};
+  if(circ.id==='r'&&type==='ohm'){
+   x+=vmRel?0:leadOhms;
+   x=x>=6000?Math.round(x/10)*10:x>=600?Math.round(x):Math.round(x*10)/10;
+  }
   return {x,type,u:type==='ohm'?'Ω':type==='cap'?'µF':'V'};
  }
  if(currentRange()){
   if(!inSeries())return {err:'Mở đúng jumper và mắc VOM nối tiếp.'};
   const link=orderedLink(),idx=circ.links.indexOf(link);
   const m=sys.b.currents[idx]*changePair(a,b,link[1],link[2]);
+  if(sys.openCircuit)return {err:'Còn cầu nối hở ngoài nhánh đang đo.'};
   if(vmState===8&&Math.abs(m)>0.6)return {err:'Vượt dải µA. Ngắt điện để chọn thang lớn hơn.'};
   return {type:'amp',x:m,u:'mA'};
  }
@@ -147,7 +163,12 @@ function vmSet(x){
 }
 function vmMode(i) {
  if(!vmState)return say('VOM đang tắt. Chọn thang đo trước.');
+ if(i===1&&circ.id==='r'&&vmState===4&&vmTone===0){
+  if(!vmRel&&(!vmPorts.every(Boolean)||redJack!==3||!leadAt(6)||leadAt(6)!==leadAt(7)))return say('Đặt cả hai que ở cùng một pad, sau đó bấm REL / NULL để bù dây.');
+  vmRel=!vmRel;hold=null;render();say(vmRel?'Đã bù điện trở dây 0,2 Ω. Chuyển một que sang đầu còn lại của R.':'Đã tắt bù dây.');return;
+ }
  if(i===4){
+  vmRel=false;
   if(vmState===4){vmTone=(vmTone+1)%3;hold=null;render()}
   else say('Chọn Ω trước khi đổi sang đo thông mạch hoặc diode.');
  } else if(i===5){hold=hold?null:vmRead();render()}
@@ -165,7 +186,7 @@ function vmPlug(i){
 function chooseMeter(key) {
  if((anyMeter()||inSeries())&&(powerOn||hasOutput())&&(key!==2||currentRange()))return say('Tắt Output và nguồn trước khi đổi thang hoặc cổng.');
  if(vmIndex&&key===7)key=6;
- vmState=key===11&&!vmIndex?4:key;vmTone=key===11?2:0;redJack=keySlot();vmPorts=[true,true];hold=null;render();
+ vmRel=false;vmState=key===11&&!vmIndex?4:key;vmTone=key===11?2:0;redJack=keySlot();vmPorts=[true,true];hold=null;render();
 }
 function portText(i){return i<2?' · CH'+(i+1)+(i===genPort?' đang cắm':''):i<4?' · '+(portOn[i-2]?'tháo':'gắn')+' đầu dò':' · ngoài bài tập'}
 function portClick(i){
@@ -186,6 +207,13 @@ function togglePS(i) {
  if(!circ.ps)return say('Bài này dùng '+(circ.lab===1?'linh kiện rời. Giữ nguồn tắt.':'tín hiệu từ máy phát, không cấp DC cho KIT.'));
  if(powerOn&&hasOutput())return say('Tắt Output trước khi tắt nguồn KIT.');
  let source=circ.j5?selectPort:circ.ps;
+ if(circ.j5&&(i===0||i===1)&&i!==(source===5?1:0)){
+  const voltage=unselectedVoltage();
+  if(!otherJack)return say('Nối J'+jackFor(voltage)+' trước khi bật nhánh '+voltage+' V.');
+  if(hasOutput())return say('Tắt Output trước khi đổi nguồn.');
+  otherOn=!otherOn;render();
+  return say('Nhánh '+voltage+' V đã '+(otherOn?'bật':'tắt')+'. H'+circ.vH+' đang chọn '+source+' V.')
+ }
  if(i!==undefined&&i!==(source===5?1:0))return say('Mức '+source+' V dùng '+(source===5?'SW2 (5 V)':'SW3 (V_IN)')+'.');
  if(!powerOn&&(!plugged||plugged!==jackFor(circ.j5?selectPort:circ.ps)))return say('Nối J'+jackFor(circ.j5?selectPort:circ.ps)+' đúng với mức nguồn đã chọn.');
  if(!powerOn){let msg=unsafe(true,false);if(msg)return say(msg)}
@@ -193,19 +221,23 @@ function togglePS(i) {
 }
 function toggleJ(j=jackFor(circ.j5?selectPort:circ.ps)){
  if(!circ.ps)return say('Mạch này không cần giắc nguồn.');
- if(powerOn||hasOutput())return say('Tắt Output và nguồn trước khi đổi giắc.');
+ if(powerOn||otherOn||hasOutput())return say('Tắt Output và các nhánh nguồn trước khi đổi giắc.');
  if(j!==circ.j&&j!==circ.j5)return say('Giắc này thuộc mạch khác. Chọn đúng mạch trên thanh công cụ.');
- plugged=plugged===j?0:j;render();
+ if(circ.j5&&j!==jackFor(selectPort))otherJack=otherJack===j?0:j;
+ else plugged=plugged===j?0:j;
+ render();
 }
 function toggleHD(i) {
  if(!circ.hd.includes(i))return say('Jumper này thuộc mạch khác.');
- if(powerOn||hasOutput())return say('Ngắt điện trước khi đổi jumper.');
+ if(powerOn||otherOn||hasOutput())return say('Tắt các nhánh nguồn trước khi đổi jumper.');
  if(opened.has(i))opened.delete(i);else opened.add(i);
  render();
 }
 function changeVoltage(){
- if(powerOn||hasOutput())return say('Ngắt điện trước khi chuyển H'+circ.vH+'.');
- selectPort=selectPort===12?5:12;plugged=0;render();
+ if(!circ.j5)return;
+ if(powerOn||otherOn||hasOutput())return say('Tắt Output và cả hai nhánh nguồn trước khi chuyển H'+circ.vH+'.');
+ selectPort=unselectedVoltage();
+ [plugged,otherJack]=[otherJack,plugged];render();
 }
 function setPot(n){
  if(!circ.pot||!Number.isFinite(n))return;

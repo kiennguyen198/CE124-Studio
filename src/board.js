@@ -48,7 +48,7 @@ function needLabel(k) {
  let t=task();
  if(k[0]==='T')return active>=0&&expectedPin(active)===asNum(k);
  if(active>=0)return false;
- if(k[0]==='J')return needPS()&&plugged!==expectedJ()&&k==='J'+expectedJ();
+ if(k[0]==='J')return needPS()&&!jackPresent(expectedJ())&&k==='J'+expectedJ();
  if(k.startsWith('HD'))return ((t.open===+k.slice(2))!==opened.has(+k.slice(2)));
  if(k[0]==='H')return selectPort!==wantedPS();
  return k.startsWith('POT')&&t.pot!=null&&!potReady();

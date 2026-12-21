@@ -43,6 +43,7 @@ function placeFinder(){
 function pointText(n){return /^P[12]$/.test(n)?'Giữa POT'+n[1]:n}
 function desiredPad(i=active){
  let n=kind===1?1:7;
+ if(forTable5()&&i>=6)return (kind===1?['P1','T5']:['R4','T11'])[i-6];
  if(i<0)return '';
  if(i<6){if(i%2)return !ends.includes(tag(n+i))||ends[i]===tag(n+i)?tag(n+i):[n+1,n+3,n+5].map(tag).find(t=>!ends.includes(t))||tag(n+i);
  if(i<4&&ends[i===0?2:0]===tag(n+i))return tag(n+2-i);return tag(n+i)}

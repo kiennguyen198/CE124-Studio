@@ -15,6 +15,7 @@ function initExercise(k=1,sample=false,examTicket=null){
  pots=[1500,1500];genPort=gi=0;portOn=[true,true];vmPorts=[true,true];gens=[gen(),gen()];par=sample?2:0;buf='';cursor=0;gm='param';lastSoft=-1;
  probeReal=[10,10,1,1];initScope();frozen=null;psOn=[false,false,false,false];plugged=false;powerOn=false;
  ends=Array(8).fill(null);active=-1;pick=-1;openRow=-1;showNames=false;scope.m=Array.from({length:5},()=>[0,0]);menu='measure';$('pop').close();$('drawer').hidden=true;$('result').innerHTML='';['vi','vo','ag'].forEach(x=>$(x).value='');$('note').style.display='none';
+ if($('hdMeasure')){$('hdMeasure').reset();$('hdError').textContent=''}
  if(sample){won=false;psOn=[true,true,true,true];plugged=powerOn=true;pots[k-1]=aim.r-100;Object.assign(gens[0],{f:aim.f,v:aim.v,o:offsetHint(),on:true});ends=[...pairs().flat().map(tag),null,null];sync();autoSet();scope.m[0]=[0,4];scope.m[1]=[1,4];menu='measure'}
  else render();
  render()
@@ -184,7 +185,10 @@ function movePot(i,d){
  if(lockedPot===i)return say('POT'+i+' đã khóa. Bấm “Mở khóa POT'+i+'” trên thanh trên để chỉnh lại.');
  const next=clamp(pots[i-1]+d,0,5000);
  if(next===pots[i-1]||!Number.isFinite(next))return;
- pots[i-1]=next;if(i==kind){measured=false;rfConfirmed=false;}renderer.shadowMap.needsUpdate=true;render()}
+ pots[i-1]=next;if(i==kind){
+  measured=false;rfConfirmed=false;
+  if(forTable5()){delete aim.rf;delete aim.ac;delete aim.done;$('hdMeasure').reset();$('hdError').textContent=''}
+ }renderer.shadowMap.needsUpdate=true;render()}
 function turnKnob(id,n,fine=false){
  if(id=='vom')return spinVm(n);
  if(id.startsWith('pot')){movePot(+id.slice(-1),n*(fine?1:25));return}
@@ -196,27 +200,32 @@ function voltage(point){
  let g=cg(),zero=()=>0;
  if(point=='Nguồn+')return psOn[0]?()=>12:zero;
  if(!point||!powerOn||!g.on||genPort<0||testing||point==='Nguồn−')return zero;
- if(!point.startsWith('T')){
-  if(point==='P1'||point==='P1b')return zero;
-  if(point==='R1'||point==='P1a'){let out=voltage('T5'),q=pots[0]/(pots[0]+100);return x=>q*out(x)}
-  let out=voltage('T11'),q=(point==='P2b'?1:point==='R4'?1000:1100)/(1100+pots[1]);return point==='P2b'?out:x=>q*out(x)
+ const t=point.startsWith('T')?Number(point.slice(1)):0;
+ if(t&&t%2===0)return zero;
+ const j=t?Number(t>6):Number(!['P1','P1a','P1b','R1'].includes(point));
+ if(!ends[1]||!['T'+(1+j*6),'T'+(3+j*6)].includes(ends[0]))return zero;
+ const {hi,o,v,w,p}=g,r=pots[j]+100,model=stage5(j+1,r);
+ const at=x=>model.point((hi?1:2)*(o+v/2*wave(w,x+p/360)));
+ if(t)return t===5+j*6?x=>at(x).vo:x=>at(x).vi;
+ if(!j){
+  if(point==='P1'||point==='P1b')return x=>at(x).minus;
+  return x=>{const z=at(x);return z.vo+(z.minus-z.vo)*100/r}
  }
- let t=+point.slice(1);if(!(t%2))return zero;
- let j=t<7?0:1;
- if(!ends[0]||!ends[1]||!['T'+(1+j*6),'T'+(3+j*6)].includes(ends[0]))return zero;
- let {hi,o,v,w,p}=g,f=x=>(hi?1:2)*(o+v/2*wave(w,x+p/360)),a=j?1+(pots[j]+100)/1000:-(pots[j]+100)/1000;
- return t==5+j*6?x=>clamp(f(x)*a,0,10.5):f
+ if(point==='P2b')return x=>at(x).vo;
+ if(point==='R4')return x=>at(x).minus;
+ return x=>at(x).vo*1100/(1000+r);
 }
 function signals(){
- const g=cg(),A=gain(),k=g.hi?1:2,lo=A*k*g.o-Math.abs(A)*g.v*k/2,hi=A*k*g.o+Math.abs(A)*g.v*k/2;
+ const g=cg(),k=g.hi?1:2,limits=stage5(kind,P()+100).span(k*g.v,k*g.o);
  const {o:off,v:amp,w:shape,p:phase}=g;let arr=[0,1,2,3].map(i=>scopeOff||!portOn[i]?()=>0:testing?i==0&&g.on&&genPort>=0?t=>k*(off+amp/2*wave(shape,t+phase/360)):()=>0:ends[2*i+3]?voltage(ends[2*i+2]):()=>0);
- return {f:g.f,probes:probeReal.slice(),clip:!testing&&powerOn&&g.on&&genPort>=0&&[tag(kind===1?1:7),tag(kind===1?3:9)].includes(ends[0])&&!!ends[1]&&(lo<0||hi>10.5),a:arr.map(fn=>{let mn=Infinity,mx=-mn,sum=0,sq=0;for(let j=0;j<1024;j++){let z=fn(j/1024);mn=Math.min(mn,z);mx=Math.max(mx,z);sum+=z;sq+=z*z}return {fn,mn,mx,mean:sum/1024,sq:sq/1024}})}
+ const measuring=!testing&&powerOn&&g.on&&genPort>=0&&[tag(kind===1?1:7),tag(kind===1?3:9)].includes(ends[0])&&!!ends[1];
+ return {f:g.f,probes:probeReal.slice(),invalidPin:measuring&&limits.undefinedInput?kind:0,clip:measuring&&limits.clip,a:arr.map(fn=>{let mn=Infinity,mx=-mn,sum=0,sq=0;for(let j=0;j<1024;j++){let z=fn(j/1024);mn=Math.min(mn,z);mx=Math.max(mx,z);sum+=z;sq+=z*z}return {fn,mn,mx,mean:sum/1024,sq:sq/1024}})}
 }
 function render(){
  sync();if(!flat5)reroute();paintGen();paintTek();paintVm();lampButtons.forEach(fn=>fn());
  updateUI();if(window.ready3)paint()
 }
-function generatorIssue5(){
+function generatorIssue5(allowWorksheetClip=false){
  const g=cg();
  if(genOff)return 'Bật máy phát.';
  if(genPort<0)return 'Cắm dây BNC của máy phát.';
@@ -225,17 +234,20 @@ function generatorIssue5(){
  if(!g.hi)return 'Load đang ở 50 Ω. Chọn HiZ rồi kiểm tra lại Vpp.';
  if(!approx(g.f,aim.f))return 'Tần số đang là '+hz(g.f)+'. Đề yêu cầu '+hz(aim.f)+'.';
  if(!approx(g.v,aim.v))return 'Biên độ đang là '+volt(g.v,'Vpp')+'. Đề yêu cầu '+volt(aim.v,'Vpp')+'.';
- const a=wanted(),center=a*g.o,peak=Math.abs(a)*g.v/2;
- const guide=tips?' Thử '+fmt(offsetHint())+' V.':'';
+ const a=wanted(),m=stage5(kind,forTable5()?P()+100:aim.r),{lo,hi,undefinedInput}=m.span(g.v,g.o);
+ const guide=tips?(forTable5()&&!feasible5(aim)?' Dùng offset theo dòng trong bảng.':' Thử '+fmt(offsetHint())+' V.') :'';
  if(Math.sign(g.o)!==Math.sign(a))return 'Offset cần '+(a<0?'âm cho mạch đảo.':'dương cho mạch không đảo.')+guide;
- if(center-peak<=0)return 'Đáy Vout chạm 0 V. Tăng độ lớn offset.'+guide;
- if(center+peak>=10.5)return 'Đỉnh Vout chạm 10,5 V. Giảm độ lớn offset.'+guide;
+ if(undefinedInput)return beyondModel5(kind)+guide;
+ if(allowWorksheetClip&&forTable5())return '';
+ if(lo<=m.floor)return 'Đáy Vout quá thấp (giới hạn mẫu ≈ '+m.floor.toFixed(2)+' V). Tăng độ lớn offset.'+guide;
+ if(hi>=m.ceiling)return 'Đỉnh Vout chạm giới hạn mẫu ≈ '+m.ceiling.toFixed(2)+' V. Giảm độ lớn offset.'+guide;
  return ''
 }
 function signalKey5(){
  const g=cg();return [genPort,g.f,g.v,g.o,g.w,g.hi].join('/')
 }
 function trainer(){
+ if(forTable5())return Array(7).fill(false);
  if(mode==='done'&&won)return Array(7).fill(true);
  const g=cg(),key5=signalKey5(),pending=!!buf&&gi===genPort,valid=!generatorIssue5();
  if(checked&&(lastCheck5&&lastCheck5!==key5||!valid&&!pending))checked=false;
@@ -254,8 +266,8 @@ function tutor(idx){
  'Chọn <b>Máy phát</b>. Dây đang ở '+(genPort<0?'ngoài máy':'CH'+(genPort+1))+'. Bấm Waveforms → Sine. Chạm Frequency → '+aim.f+' → Hz. Amplitude → '+aim.v+' → Vpp. Offset → '+(n==1?'+/− → ':'')+fmt(off)+' → Vdc. Để HiZ. Giữ Output 2 giây để đổi tải nếu cần.',
  'Tắt Output và chọn <b>Thử CH1</b> dưới cùng. Bật Output của đúng cổng có dây. Chọn Hiện sóng → AutoSet. Kiểm tra Vpp rồi tắt Output và bấm Rời thử CH1.',
  'Bấm từng ô dây dưới màn hình, sau đó chọn chân trên KIT. Máy phát <b>T'+a+' / T'+(a+1)+'</b>, CH1 <b>T'+(a+2)+' / T'+(a+3)+'</b>, CH2 <b>T'+(a+4)+' / T'+(a+5)+'</b>. Tín hiệu trước, mass sau. Nối J1, bật nguồn, sau đó bật Output '+(genPort+1)+'.',
- 'Bật CH1 và CH2. Đặt Probe trên máy khớp hệ số đầu dò ở thanh dưới. Nhấn <b>AutoSet → Measure</b>. Chọn nút trắng cạnh ô đầu. Đổi Source sang CH1, bấm Type tới Pk-Pk rồi Back. Làm tương tự với ô 2, chọn CH2. Chỉnh Scale để thấy đủ hai đường. Nếu sóng vẫn bị bẹt, xem lại offset.',
- 'Nhập Vpp dương. Lấy CH2 chia CH1, đặt dấu − nếu ngược pha. 1 000 mV = 1 V. Ghi rõ nếu sóng bị xén.'
+ 'Bật CH1 và CH2. Đọc Vin tại KIT, đặc biệt khi Ri = 1 kΩ làm tải máy phát. Đặt Probe trên máy khớp hệ số đầu dò ở thanh dưới. Nhấn <b>AutoSet → Measure</b>. Chọn nút trắng cạnh ô đầu. Đổi Source sang CH1, bấm Type tới Pk-Pk rồi Back. Làm tương tự với ô 2, chọn CH2. Chỉnh Scale để thấy đủ hai đường. Nếu sóng vẫn bị bẹt, xem lại offset.',
+ 'Nhập Vpp dương. Lấy CH2 chia CH1, đặt dấu − nếu ngược pha. 1 000 mV = 1 V. '+lineModel5(aim.v,aim.r,n)
  ];return h[idx]
 }
 function updateUI(){
@@ -292,11 +304,14 @@ function updateUI(){
  $('powerHow').innerHTML=inSupply()?'<b>'+vs+' V DC</b><br>'+(hold?'Số đang giữ bằng HOLD.':!psOn[0]?'Nguồn tắt. Bấm Nguồn ở thanh dưới.':Number(vs)<0?'Đang đảo cực que đo.':'Đúng chiều, nguồn mô phỏng đủ 12 V.'):plugged?'Tắt Output, tắt nguồn và rút J1 trước.':'Chọn V DC, cắm đen COM, đỏ VΩ. Đặt que rồi bật nguồn.';
  $('touchPS').textContent=inSupply()?'Nhấc cả hai que':'Đặt que vào đầu dây rời';$('swapPS').hidden=!inSupply();
  $('trail').hidden=active<0;if(active>=0)$('trail').textContent=leadName(active)+' → Chọn điểm trên KIT · Bấm lại để nhấc dây';
- let t=active>=0?'Bấm vào cọc hoặc kéo đầu dây. Esc để hủy.':scopeOff?'Máy hiện sóng đang tắt. Bật công tắc trên nóc bên trái.':genOff?'Bật máy phát bằng nút bên trái.':testing?'Thử trực tiếp máy phát với CH1. Bấm AutoSet.':!scope.run?'Stop · nhấn Run/Stop để thu tiếp.':g.on&&data.clip?'Ngõ ra chạm giới hạn của mô hình. Kiểm tra offset.':g.on&&scope.on.some((x,i)=>x&&sig(i).out)?'Sóng ngoài màn hình. Chỉnh Scale hoặc AutoSet.':mode=='exam'?'Bấm Phiếu đo để ghi kết quả.':liveDemo?'Mẫu đang lắp · Bấm máy để nhìn gần. Kéo bàn để xoay, lăn chuột để zoom.':'Bấm Phiếu đo để xem từng bước. Kéo bàn để xoay, lăn chuột để zoom.';
+ const byTable=forTable5();
+ $('drawer').classList.toggle('byTable',byTable);$('hdSheet').hidden=!byTable;
+ let t=active>=0?'Bấm vào cọc hoặc kéo đầu dây. Esc để hủy.':scopeOff?'Máy hiện sóng đang tắt. Bật công tắc trên nóc bên trái.':genOff?'Bật máy phát bằng nút bên trái.':testing?'Thử trực tiếp máy phát với CH1. Bấm AutoSet.':!scope.run?'Stop · nhấn Run/Stop để thu tiếp.':data.invalidPin?beyondModel5(data.invalidPin):g.on&&data.clip?'Ngõ ra chạm giới hạn của mô hình. Kiểm tra offset.':g.on&&scope.on.some((x,i)=>x&&sig(i).out)?'Sóng ngoài màn hình. Chỉnh Scale hoặc AutoSet.':mode=='exam'?'Bấm Phiếu đo để ghi kết quả.':liveDemo?'Mẫu đang lắp · Bấm máy để nhìn gần. Kéo bàn để xoay, lăn chuột để zoom.':'Bấm Phiếu đo để xem từng bước. Kéo bàn để xoay, lăn chuột để zoom.';
  if((look=='gen'||look=='scope')&&active<0&&!data.clip&&scope.run)t=look=='gen'?'Chạm tên thông số → gõ số → phím đơn vị. Giữ Output 2 giây để đổi tải.':'Bấm Measure → ô đo → Source → Type → Back. Lăn chuột trên núm để chỉnh.';
  if(meter&&active<0&&ends.slice(6).some(Boolean))t='VOM · '+vs+' '+vu+'   /   Giữ Shift và lăn trên POT để chỉnh từng Ω.';
  if(!liveDemo&&mode=='free'&&idx==1&&!meter&&!ends.slice(6).some(Boolean))t='VOM → Ω · Cắm que đỏ và đen vào hai điểm đo POT.';
  if(look=='supply')t='Bo nguồn · J1 dùng nguồn 12 V đơn. Vị trí công tắc trong bản tập là mô phỏng.';if(look=='vom')t='Que đen → COM · Que đỏ → VΩ. Chọn Ω để đo POT khi mạch đã ngắt điện.';$('liftBoth').hidden=!ends.slice(6).some(Boolean)||!onBoard();
+ if(byTable)return refreshTable5();
  if(mode=='free'&&tips&&!liveDemo&&!inSupply()&&look!='supply'&&!genOff&&!scopeOff&&scope.run&&!data.clip){
  let a=kind===1?1:7,gCh=genPort+1;
  let prompt=[
@@ -306,7 +321,7 @@ function updateUI(){
  !testing?'Tắt Output, bấm Thử CH1 bên dưới.':!g.on?'Bật Output '+gCh+' trên máy phát.':'Hiện sóng → AutoSet. Kiểm tra Pk-Pk của CH1.',
  testing?(g.on?'Đã có tín hiệu. Tắt Output rồi bấm Rời thử CH1.':'Bấm Rời thử CH1 rồi nối dây với KIT.'):!correct()?'Máy phát T'+a+'/T'+(a+1)+' · CH1 T'+(a+2)+'/T'+(a+3)+' · CH2 T'+(a+4)+'/T'+(a+5)+'.':!plugged?'Nối J1 khi tắt nguồn.':!powerOn?'Bật nguồn 12 V.':!g.on?'Máy phát → bật Output '+gCh+'.':'Kiểm tra hai cổng BNC của CH1 và CH2.',
  'Hiện sóng → AutoSet → Measure. Chọn Pk-Pk cho CH1 và CH2.',
- won?'Hoàn thành. Đổi mạch hoặc chọn Thi thử.':'Phiếu đo → điền Vin, Vout theo Vpp và độ lợi A có dấu.'
+ won?'Hoàn thành. Đổi mạch hoặc chọn Thi thử.':'Phiếu đo → đọc Vpp tại KIT ở CH1 và CH2. Máy phát có điện trở ra 50 Ω.'
  ];t=active>=0?leadName(active)+' → '+(recommended().replace(/^P(\d)/,'POT$1')):'<b style="color:#85efd4">'+(idx+1)+'/7</b> '+prompt[idx]
  }
  const ready=tasksDone.slice(0,6).every(Boolean);
@@ -332,10 +347,11 @@ function drawer(open){
  if(resetSheetScroll){sheet.scrollTop=0;resetSheetScroll=false}
 }
 function grade(){
+ if(forTable5())return;
  if(mode==='done')return say('Đã nộp bài. Chọn Thi lại để luyện tiếp.');if(mode=='check')return say('Bấm Bốc thăm để bắt đầu.');if(mode==='exam'&&Date.now()>=end){timer();return}
  let flags=trainer(),a=sig(0).pp,b=sig(1).pp;
  let errors=['Còn thiếu dự đoán.','Kiểm tra POT, nhấc cả hai que VOM.',generatorIssue5(),'Chưa kiểm tra tín hiệu trực tiếp trên CH1.','Kiểm tra lại cặp dây, nguồn và Output.',scopeProblem()||'Đặt Pk-Pk cho cả CH1 lẫn CH2.'].filter((x,i)=>!flags[i]);if(!errors.length){
-  if(!approx(val('vi'),a)||val('vi')<=0)errors.push('Vin là Pk-Pk của CH1, tính bằng V.');
+  if(!approx(val('vi'),a)||val('vi')<=0)errors.push('Vin là Pk-Pk của CH1 tại KIT, tính bằng V. Máy phát có 50 Ω nối tiếp nên số đo có thể khác mức đặt.');
   if(!approx(val('vo'),b)||val('vo')<=0)errors.push('Vout là Pk-Pk của CH2, tính bằng V.');
   if(a<=0||!approx(val('ag'),Math.sign(gain())*b/a))errors.push('A = CH2/CH1, mang dấu '+(kind===1?'âm vì ngược pha.':'dương vì cùng pha.'));
  }
@@ -343,12 +359,12 @@ function grade(){
 }
 function choose(){
  if(mode!='free')return say('Đang thi thử. Hãy theo thăm đã bốc.');
- popup('Chọn mạch thực hành','<div class="plan"><button id="i1"><b>Hình 1 · Mạch đảo</b><small>POT1 · T1 đến T6</small></button><button id="i2"><b>Hình 2 · Mạch không đảo</b><small>POT2 · T7 đến T12</small></button></div><p><button id="cards" class="primary">Luyện theo 10 thăm</button></p><h3>Tạo đề riêng</h3><div class="form">'+[['r','Rf (Ω)'],['v','Vin (Vpp)'],['f','Tần số (Hz)']].map(([i,n])=>'<label>'+n+'<input id="d'+i+'" value="'+aim[i]+'"></label>').join('')+'</div><button id="own">Tự lắp Hình '+kind+'</button><p class="y" id="bad"></p><small>Đổi mạch sẽ đặt lại bàn. Đề công bố một thăm Hình 1. Hình 2 dùng cùng thông số để luyện so sánh.</small>');
- $('cards').onclick=cardPicker;for(let j of [1,2])$('i'+j).onclick=()=>{if(liveDemo)demo(j);else fresh(j);view('all')};
+ popup('Chọn mạch thực hành','<div class="plan"><button id="i1"><b>Hình 1 · Mạch đảo</b><small>POT1 · T1 đến T6</small></button><button id="i2"><b>Hình 2 · Mạch không đảo</b><small>POT2 · T7 đến T12</small></button></div><p><button id="cards" class="primary">Luyện theo 10 thăm</button> <button id="tables5">Bảng 2 và 4 · HDTH</button></p><p class="extra5"><b>Bàn 2D · Lab 05</b> <a href="lab5-extra.html#cmp">So sánh</a> <a href="lab5-extra.html#adc">ADC</a> <a href="lab5-extra.html#wien">Cầu Wien</a></p><h3>Tạo đề riêng</h3><div class="form">'+[['r','Rf (Ω)'],['v','Vin (Vpp)'],['f','Tần số (Hz)']].map(([i,n])=>'<label>'+n+'<input id="d'+i+'" value="'+aim[i]+'"></label>').join('')+'</div><button id="own">Tự lắp Hình '+kind+'</button><p class="y" id="bad"></p><small>Đổi mạch sẽ đặt lại bàn. Đề công bố một thăm Hình 1. Hình 2 dùng cùng thông số để luyện so sánh.</small>');
+ $('tables5').onclick=()=>tablePicker5();$('cards').onclick=cardPicker;for(let j of [1,2])$('i'+j).onclick=()=>{if(liveDemo)demo(j);else fresh(j);view('all')};
  $('own').onclick=()=>{
   const r=val('dr'),v=val('dv'),f=val('df'),task={k:kind,r,v,f};
   if(!Number.isInteger(r)||!(r>=100&&r<=5100&&v>=.01&&v<=6&&f>=1&&f<=10000))return $('bad').textContent='Rf nguyên từ 100 đến 5100 Ω, Vin từ 0,01 đến 6 Vpp, f từ 1 đến 10000 Hz.';
-  if(!feasible5(task))return $('bad').textContent='Không có offset đủ khoảng trống cho sóng ra trong 0–10,5 V. Giảm Vin hoặc Rf để luyện đo độ lợi.';
+  if(!feasible5(task))return $('bad').textContent='Không có offset giữ sóng tuyến tính. Giảm Vin hoặc '+(kind===1&&r<200?'tăng Rf để giảm tải.':'giảm Rf.');
   fresh(kind,task)
  }
 }
@@ -368,6 +384,6 @@ function help(){popup(flat5?'Tập trên bàn 2D':'Tập trên bàn 3D','<p>Bấ
 <h3>Đồng hồ và nguồn</h3>Chọn VOM để đổi giữa <b>ZOYI VC17B+</b> màu xanh và <b>Keysight U1233A</b> màu cam. Khi đổi máy, bấm COM để cắm phích đen, VΩ để cắm phích đỏ. Bấm ký hiệu Ω hoặc xoay núm. Bấm HOLD để giữ số. Đo POT khi màn hình hiện Ω hoặc kΩ. Bấm SELECT trên ZOYI hoặc Shift trên Keysight để quay lại Ω nếu đang ở chế độ phụ. Khi đổi máy, nhấc cả hai que trước.<p>Tắt Output và nguồn KIT. Mô phỏng bỏ qua ảnh hưởng của dây và các nhánh song song lên số đo Ω. Chọn VOM → Ω. Bấm que đỏ và đen để đo hai đầu đang dùng của POT. Bật Nhãn chân khi cần. Vặn bằng kéo dọc hoặc lăn chuột. Giữ Shift để chỉnh từng Ω. Dùng COM và VΩ. VOM giả lập Ω tại các điểm POT, R1, R4, điện áp AC/DC giữa các cọc T. OL cũng có thể là cặp điểm chưa hỗ trợ. Các thang dòng và đo linh kiện khác nằm ngoài bài.</p><p>Để kiểm tra nguồn, chọn VOM → V DC, rồi Nguồn → Đặt que vào đầu dây rời khi J1 chưa cắm. Bật nguồn, quan sát cực tính, tắt nguồn và nhấc que. Bo nguồn mô phỏng theo ảnh. Dùng Nối J1 khi đã tắt điện, sau đó bấm Nguồn để cấp 12 V đơn. Trên bo thật phải kiểm tra cực, nhãn và điện áp bằng VOM trước khi nối. Vị trí công tắc và hoạt động các đèn là quy ước tập, không xác nhận sơ đồ nội bộ của bo.</p>
 <h3>SIGLENT SDG6022X</h3>Chạm Frequency, Amplitude, Offset trên màn hình. Nhập số rồi chọn đơn vị dưới màn hình. Dấu âm dùng +/−. Khi chưa nhập số, dùng mũi tên để chọn hàng và xoay núm. Giữ Output khoảng 2 giây để đổi tải hiển thị. Dây mặc định ở CH1. Cũng có thể cắm sang CH2.
 <h3>Tektronix TDS 2014C</h3>Nhấn AutoSet, Measure → ô 1 → Source CH1 → Type tới Pk-Pk → Back. Lặp lại với ô 2 và CH2. Position dịch sóng. Scale đổi V/div, ngoài cùng bên phải đổi thời gian. Nhấn 1 hoặc 2 xem Coupling, nhấn lại để tắt kênh. Bấm Save lưu ảnh.
-<h3>Phạm vi</h3>Đây là mô phỏng cho hai mạch sin, đầu dò ×1 hoặc ×10, tải Hi-Z, nguồn đơn 12 V. Kẹp ngõ ra ở 0 và 10,5 V để minh họa xén. Bỏ qua nhiễu, dung sai, suy hao, giới hạn tốc độ và đặc tính lấy mẫu thật. Dây tự uốn theo vị trí hai đầu. Chế độ nâng cao, trigger, AutoSet và một số menu đã giản lược. Web tính theo công thức, LTspice chạy riêng.
+<h3>Phạm vi</h3>Đây là mô phỏng cho hai mạch sin, đầu dò ×1 hoặc ×10, tải Hi-Z, nguồn đơn 12 V. Máy phát có 50 Ω nối tiếp. Giới hạn ngõ ra ước tính theo tải hồi tiếp bằng mô hình LM358. Nếu điện áp ngay tại chân op-amp xuống dưới −0,3 V, web chỉ minh họa dạng sóng và ẩn số đo. Bỏ qua nhiễu, dung sai, giới hạn tốc độ và đặc tính lấy mẫu thật. Dây tự uốn theo vị trí hai đầu. Chế độ nâng cao, trigger, AutoSet và một số menu đã giản lược. Web tính theo công thức, LTspice chạy riêng.
 <p><a href="https://siglentna.com/wp-content/uploads/dlm_uploads/2020/12/SDG6000X-Service-Manual_SM0206X-E01B.pdf#page=12" target="_blank">SIGLENT</a> · <a href="https://download.tek.com/manual/TDS2000C-and-TDS1000C-EDU-Oscilloscope-User-Manual-EN.pdf#page=33" target="_blank">Tektronix</a> · <a href="https://www.keysight.com/gb/en/assets/9018-03489/user-manuals/9018-03489.pdf#page=62" target="_blank">Keysight</a> · <button id="theory">Ôn op-amp</button></p>`);$('theory').onclick=lesson}
 

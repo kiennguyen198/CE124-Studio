@@ -11,6 +11,6 @@ const {start}=require('./start.cjs'),fs=require('fs');
   console.log('checked',b.count,'errors',b.errors.length,JSON.stringify(b.errors.slice(0,3)));
   if(a.problems.length||b.errors.length)process.exitCode=1;
  }
- fs.writeFileSync('qa/result.json',JSON.stringify(reports,null,1));console.log('browser errors',errors.length);if(errors.length||reports.length!==198)process.exitCode=1;
+ fs.writeFileSync('qa/result.json',JSON.stringify(reports,null,1));console.log('browser errors',errors.length);if(errors.length||reports.length!==372)process.exitCode=1;
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

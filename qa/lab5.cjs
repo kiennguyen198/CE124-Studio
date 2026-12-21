@@ -13,7 +13,8 @@ const {start}=require('./start.cjs'), assert=require('node:assert/strict');
   assert.equal(x.kind,k);assert.equal(r-100,x.P);
   assert.equal(x.source.f,f);assert.equal(x.source.v,v);
   assert.ok(x.won&&x.tasks.every(Boolean)&&x.mode==='done'&&!x.problem,JSON.stringify(x));
-  assert.ok(Math.abs(x.extra.read[0][0]-v)<.001&&Math.abs(x.extra.read[1][0]-Math.abs(a*v))<.001);
+  const lt=require('./reference-amp.json')[i];
+  assert.ok(Math.abs(x.extra.read[0][0]-lt.vin_pp)<.001&&Math.abs(x.extra.read[1][0]-lt.vout_pp)<.001);
  }
  assert.deepEqual(errors,[]);
  console.log('All 10 Lab 5 draws passed with both trace readings');

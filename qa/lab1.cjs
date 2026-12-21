@@ -48,7 +48,8 @@ const assert=require('node:assert/strict');
   await ch('cap',0,1);await vm(5);await wire(18,19);
   assert.equal(await page.locator('#formRead').count(),0);
   await click('meterMenu');assert.match(await val('#modalBody'),/ngược cực/);await click('close');
-  await click('lift');await wire(19,18);await enter('10');assert.match(await val('#curName'),/C3/);
+  await click('lift');await wire(19,18);await enter('10');assert.match(await val('#curName'),/C2/);
+  await enter('10,91');assert.match(await val('#curName'),/C3/);
   for(const [id,u,a,b] of [['bjt',0,33,34],['bjt',1,36,37],['fet',0,26,28],['fet',1,29,31]]){
    await ch(id,u,id==='bjt'?4:2);await vm(11);
    await wire(b,a);assert.equal(await page.locator('#formRead').count(),0);

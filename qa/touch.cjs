@@ -16,7 +16,7 @@ const {start}=require('./start.cjs'),A=require('node:assert/strict');
   await tap(act('meterMenu'));await modal('scale-4');await modal('close');
   await tap(act('lead6'));await tap('[data-pin=T2]');await tap('[data-pin=T1]');
   if(await p.locator('#writeNow').isVisible())await tap('#writeNow');
-  await p.locator('#n0').fill('1,2');await tap('#formRead button[type=submit]');
+  await p.locator('#n0').fill('1,4');await tap('#formRead button[type=submit]');
   A.match(await val('#curName'),/R2/);
   await rotate(true);await tap(act('sheet'));A.match(await val('dialog'),/R1/);await modal('close');
   await rotate(false);await tap('a.logo');

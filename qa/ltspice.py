@@ -10,7 +10,7 @@ assert exe.is_file()
 archive=Path('web/resources/CE124-Lab5-LM358.zip')
 source=Path('src/lab5/spice.js').read_text(encoding='utf-8-sig')
 cases=json.loads(source.split('=',1)[1].strip().rstrip(';'))
-out=Path('qa/audit/lt-run').resolve()
+out=Path('qa/audit/v2/lt-run').resolve()
 out.mkdir(exist_ok=True,parents=True)
 
 def trace(path, ref, f):
@@ -33,6 +33,8 @@ def measure(case,index,clip=False):
     d.mkdir(exist_ok=True)
     with ZipFile(archive) as z:
         z.extractall(d)
+    lib=d/'Lab5.inc'
+    lib.write_bytes(lib.read_bytes().replace(b'.options method=', b'.options threads=1 method='))
     k,r,v,f,o=[case[key] for key in ['k','r','v','f','o']]
     if clip:o=(-1 if k==1 else 1)*v/2
     asc=d/('Hinh1_Dao.asc' if k==1 else 'Hinh2_KhongDao.asc')
@@ -48,6 +50,7 @@ def measure(case,index,clip=False):
     hidden.wShowWindow=SW_HIDE
     run([str(exe),'-b',asc.name],cwd=d,check=True,timeout=65,startupinfo=hidden,creationflags=CREATE_NO_WINDOW)
     log=asc.with_suffix('.log').read_text(encoding='utf-8',errors='replace')
+    assert 'Maximum thread count: 1' in log
     data={}
     for key in ('vin_pp','vout_pp','a','vout_min','vout_max'):
         match=re.search('^'+key+r':[^\n]*?=([+\-.\dEe]+)',log,re.I|re.M)

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a151f">
+<title>CE124 · Lab 05 · So sánh, ADC và cầu Wien</title>
+<link rel="icon" href="assets/icon.svg">
+<link rel="stylesheet" href="assets/extra.css">
+<script src="js/extra.js" defer></script>
+</head>
+<body>
+<header><div class="bar">
+ <a class="logo" href="index.html" title="Về 5 lab"><img src="assets/icon.svg" width="32" height="32" alt="">CE124 <span>/</span> LAB 05</a>
+ <nav aria-label="Mạch Lab 05"><a href="lab5.html" id="amp">Khuếch đại</a><a href="#cmp">So sánh</a><a href="#adc">ADC</a><a href="#wien">Cầu Wien</a></nav>
+ <a class="chip" href="#sheet" id="sheetLink">Phiếu đo</a>
+</div></header>
+<main>
+ <div class="intro"><div><span class="tag">KIT 0019 &nbsp; / &nbsp; REV 1.1 &nbsp; · &nbsp; BÀN 2D</span><h1 id="title"></h1></div>
+ <div class="row"><button id="scheme">Sơ đồ gốc ↗</button><button id="restart">Lắp lại</button></div></div>
+ <div class="bench">
+  <section id="setup" class="card"></section>
+  <section class="card" id="kit">
+   <div class="spread"><h2>Điểm đo trên KIT</h2><div class="row"><button id="toggleKit">Hình gọn</button><button id="lift">Nhấc dây</button></div></div>
+   <div id="leads"></div>
+   <div id="board"></div>
+   <p id="tip"></p>
+   <div id="tune"></div>
+  </section>
+  <section class="card" id="instrument">
+   <div id="meter"></div>
+   <div id="scope"></div>
+   <section class="task"><div class="spread"><h2 id="step"></h2><span id="progress"></span></div>
+   <p id="prompt"></p><p id="warning"></p>
+   <form id="record"><label id="answerLabel" for="answer"></label>
+   <div class="row"><input id="answer" autocomplete="off" inputmode="decimal"><button id="capture" class="primary">Ghi số</button></div></form>
+   <p role="status" id="notice"></p></section>
+  </section>
+ </div>
+ <section id="sheet" class="card">
+  <div class="spread"><h2>Phiếu đo mô phỏng</h2><div class="row"><button id="csv">Tải CSV</button><button id="clear">Xóa phiếu</button></div></div>
+  <div id="records"></div><div id="note"></div>
+ </section>
+ <footer><span>Cre · Nguyễn Trung Kiên</span><span>Giá trị ước tính để luyện thao tác. Khi nộp bài, dùng số đo trên KIT của bạn.</span></footer>
+</main>
+<dialog id="ref"><div class="spread"><h2>Sơ đồ KIT 0019 · Lab 05</h2><button id="close" autofocus>Đóng ×</button></div>
+<div id="crop"></div><a href="assets/schema5.png" rel="noopener" target="_blank">Xem cả trang ở kích thước gốc ↗</a></dialog>
+</body></html>

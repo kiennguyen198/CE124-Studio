@@ -2,9 +2,10 @@ function hasTrace(){
  if(!scope.normal)return true;
  let j=scope.tr,a=sig(j);return scope.on[j]&&a.pp>0&&scope.level>=a.mn&&scope.level<=a.mx
 }
-function scopeProblem(){
+function scopeProblem(allowClip=false){
  if(scopeOff)return 'Máy hiện sóng đang tắt.';
  if(!scope.run)return 'STOP đang giữ ảnh cũ. Bấm Run/Stop để thu lại.';
+ if(data.invalidPin)return beyondModel5(data.invalidPin);
  if(!hasTrace())return 'Trigger Normal chưa bắt được sóng. Nhấn AutoSet hoặc chỉnh Source và Level.';
  if(!cg().on||genPort<0)return '';
  for(let i=0;i<(testing?1:2);i++){
@@ -15,7 +16,7 @@ function scopeProblem(){
   if(scope.probe[i]!==probeReal[i])return n+' đang để Probe ×'+scope.probe[i]+', đầu dò ở ×'+probeReal[i]+'. Chỉnh cho khớp để đọc đúng điện áp.';
   if(scope.inv[i])return n+' đang bật Invert. Tắt để đọc pha thật.';
  }
- if(data.clip)return 'Ngõ ra bị xén ở giới hạn điện áp. Kiểm tra offset và biên độ trên máy phát.';
+ if(data.clip&&!allowClip)return 'Ngõ ra bị xén ở giới hạn điện áp. Kiểm tra offset và biên độ trên máy phát.';
  if(scope.on.some((on,i)=>on&&sig(i).out))return 'Sóng vượt khung hiển thị. Bấm AutoSet hoặc tăng V/div rồi kiểm tra lại.';
  if(data.f*scope.time*10<1||data.f*scope.time>100)return 'Thang thời gian chưa phù hợp. Chỉnh SEC/DIV để thấy 2–4 chu kỳ.';
  return ''

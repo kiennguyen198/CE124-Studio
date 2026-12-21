@@ -5,15 +5,16 @@ function meterMenu(){
  let status=vmMeasure();
  popup('Đồng hồ vạn năng',
   '<div class="row">'+action('meter0','ZOYI VC17B+',!vmIndex?'on':'')+action('meter1','Keysight U1233A',vmIndex?'on':'')+'<span class="grow"></span>'+action('view-vom','Đến VOM')+'</div>'+
-  '<section class="callout"><div class="row"><strong class="mint grow" style="font-size:24px">'+displayVm()+'</strong><b>'+modeTitle()+(hold?' · HOLD':'')+'</b></div><p>'+(vmState&&status.err?status.err:status.ol?'OL · Không có đường dẫn ở thang này.':'Chọn thang hoặc đổi cổng ở bên dưới.')+'</p></section>'+
+  '<section class="callout"><div class="row"><strong class="mint grow" style="font-size:24px">'+displayVm()+'</strong><b>'+modeTitle()+(vmRel?' · Bù dây':'')+(hold?' · HOLD':'')+'</b></div><p>'+(vmState&&status.err?status.err:status.ol?'OL · Không có đường dẫn ở thang này.':'Chọn thang hoặc đổi cổng ở bên dưới.')+'</p></section>'+
   '<h3>Chọn nhanh thang và phích</h3><div class="row">'+scales+'</div>'+
   '<p class="small muted">Chọn nhanh sẽ gắn cả hai phích. Trên đồng hồ 3D, bấm từng cổng và xoay núm để tự thao tác.'+(vmIndex?' Trên U1233A, dây đỏ ở VΩµA khi đo µA và cổng A khi đo dòng lớn hơn.':' Trên ZOYI, đặt Ω rồi bấm SELECT hai lần để đo diode.')+'</p>'+
-  '<h3>Cổng đang cắm</h3><div class="row">'+ports+'</div><div class="row">'+action('hold','HOLD',hold?'on':'')+action('lift','Nhấc hai que')+action('view-amp','Về mạch','primary')+'</div>');
+  '<h3>Cổng đang cắm</h3><div class="row">'+ports+'</div><div class="row">'+(circ.id==='r'&&vmState===4&&vmTone===0?action('rel',vmIndex?'NULL':'REL',vmRel?'on':''):'')+action('hold','HOLD',hold?'on':'')+action('lift','Nhấc hai que')+action('view-amp','Về mạch','primary')+'</div>');
 }
 function supplyMenu(){
  if(!circ.ps)return popup('Nguồn KIT','<p>Mạch đang chọn không cần nguồn DC từ bo cấp nguồn.</p>');
- let out=circ.j5?'<p>Chọn mức ở H'+circ.vH+' và nối đúng giắc. Chuyển H sẽ rút dây nguồn trong mô phỏng.</p><div class="row">'+[12,5].map(x=>action('switch-'+x,'H'+circ.vH+' · '+x+' V',selectPort===x?'on':'')).join('')+'</div>':'';
- out+='<h3>Cắm nguồn</h3><div class="row">'+[circ.j,circ.j5].filter(Boolean).map(j=>action('sjack-'+j,'J'+j+' · '+(j===circ.j?circ.ps:5)+' V'+(j===plugged?' ✓':''),j===plugged?'on':'')).join('')+action('power',powerOn?'Tắt nguồn':'Bật nguồn',powerOn?'on':'')+'</div><p>Bo CE124 cấp 5 V qua giắc 5V và 12 V qua V_IN trong mô phỏng. Tắt nguồn trước khi đổi giắc hoặc tháo jumper.</p>';
+ let out=circ.j5?'<p>H'+circ.vH+' chỉ cấp một mức cho tầng này. Có thể cắm sẵn cả hai giắc. Tắt hai nhánh trước khi chuyển H. Dây đã cắm được giữ nguyên.</p><div class="row">'+[12,5].map(x=>action('switch-'+x,'H'+circ.vH+' · '+x+' V',selectPort===x?'on':'')).join('')+'</div>':'';
+ out+='<h3>Cắm nguồn</h3><div class="row">'+[circ.j,circ.j5].filter(Boolean).map(j=>action('sjack-'+j,'J'+j+' · '+(j===circ.j?circ.ps:5)+' V'+(jackPresent(j)?' ✓':''),jackPresent(j)?'on':'')).join('')+action('power',powerOn?'Tắt nguồn':'Bật nguồn',powerOn?'on':'')+'</div><p>Bo CE124 cấp 5 V qua giắc 5V và 12 V qua V_IN trong mô phỏng. Tắt nguồn trước khi đổi giắc hoặc tháo jumper.</p>';
+ if(circ.j5)out+='<h3>Công tắc từng nhánh</h3><div class="row">'+[12,5].map((v,i)=>action('rail-'+i,(i?'SW2':'SW3')+' · '+v+' V · '+(railOn(v)?'Bật':'Tắt'),railOn(v)?'on':'')).join('')+'</div><p class="small muted">H'+circ.vH+' chọn J'+jackFor(selectPort)+'. Tầng đang '+(validSupply()?'nhận '+validSupply()+' V':'mất nguồn')+'. Nút nguồn nhanh chỉ điều khiển nhánh đang chọn.</p>';
  if(circ.hd.length)out+=jumpersMenu();
  out+='<div class="row">'+action('view-supply','Xem bo nguồn')+action('view-amp','Về mạch','primary')+'</div>';
  popup('Nguồn · '+circ.name,out);
@@ -32,6 +33,7 @@ function genMenu(){
   '<label>Amplitude · Vpp<input id="formAmp" inputmode="decimal" value="'+shortN(g.v,7)+'"></label>'+
   '<label id="offsetLabel"><span>Offset / DC · V</span><input id="formOffset" inputmode="decimal" value="'+shortN(g.o,7)+'"></label>'+
   '<label>Phase · °<input id="formPhase" value="'+shortN(g.p)+'"></label><label>Duty Square · %<input id="formDuty" inputmode="decimal" value="'+g.duty+'"></label></div>'+
+  (task().rect&&liveMode()?'<p class="small">Mục tiêu tại KIT <b>'+fmtV(task().pp,'Vpp')+'</b>. Với sin 0 V offset và tải HiZ, thử đặt <b>'+fmtV(generatorVpp(circ,task()),'Vpp')+'</b> để bù sụt áp qua 50 Ω.'+(task().math?' Dùng cùng mức đặt như bài đo Vin.':' Kiểm tra CH1 sau khi nối tải.')+'</p>':'')+
   '<p class="small muted">1 V đỉnh tương ứng 2 Vpp cho sóng sin. Khi chọn DC, chỉ điện áp ở ô Offset / DC quyết định tín hiệu.'+(circ.dcGen?' Có thể chọn Square 1 Hz, duty 99,09% và Vpp = 2 lần mức cao. Bản tập dùng mức cao để xấp xỉ DC.':'')+'</p>'+
   '<div class="row">'+(circ.dcGen?action('setdc','DC')+action('setsquare','Square 99,09%'):'')+action('applyGen','Áp dụng','primary')+action('applyOutput',g.on?'Tắt Output':'Áp dụng và bật Output')+'</div><p id="genError" class="warn" role="alert"></p>');
  genControls();

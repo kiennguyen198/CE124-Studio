@@ -93,7 +93,7 @@ function saveFrame(frame){
   f:a.f??frame.f,mn:a.mn,mx:a.mx,mean:a.mean,sq:a.sq,
   samples:a.mn===a.mx?[a.mn]:Array.from({length:1024},(_,i)=>a.fn(i/1024))
  }));
- const saved={f:frame.f,clip:!!frame.clip,probes:frame.probes||probeReal.slice(),channels};
+ const saved={f:frame.f,clip:!!frame.clip,invalidPin:frame.invalidPin||0,probes:frame.probes||probeReal.slice(),channels};
  savedFrames.set(frame,saved);
  return saved
 }
@@ -112,7 +112,7 @@ function readFrame(saved){
   };
   return {fn,mn,mx,mean,sq,f,pp:mx-mn}
  });
- const frame={a,f:saved.f,clip:saved.clip,probes:saved.probes};
+ const frame={a,f:saved.f,clip:saved.clip,invalidPin:[1,2].includes(saved.invalidPin)?saved.invalidPin:0,probes:saved.probes};
  savedFrames.set(frame,saved);
  return frame
 }

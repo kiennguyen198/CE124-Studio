@@ -1,187 +1,269 @@
-"""Build the handover note only after the source and both extracted releases pass."""
-from pathlib import Path
-from zipfile import ZipFile
-import hashlib, json, re, sys
-from datetime import datetime
-root=Path('qa/audit')
-def read(p):
-    return p.read_text(encoding='utf-8-sig',errors='replace')
-def data(key):
-    return json.loads(read(root/(key+'.json')))
-def log(mode,test):
-    return read(root/mode/(test.replace(':','_')+'.log'))
-def num(x,d=1):
-    return ('%.*f'%(d,x)).replace('.',',')
-def count(n):
-    return f'{n:,}'.replace(',','.')
-def digest(p):
-    with p.open('rb') as stream:return hashlib.file_digest(stream,'sha256').hexdigest().upper()
-def check(mode):
-    res=data(mode+'/results')
-    assert res
-    initial={x['case']:x for x in res}
-    last=dict(initial)
-    # Retain the first run. A failed case can only be superseded by a later successful run.
-    follow=root/mode/'partial.json'
-    if mode in ('full','lite','edge') and follow.exists() and follow.stat().st_mtime>(root/mode/'results.json').stat().st_mtime:
-        for x in data(mode+'/partial'):last[x['case']]=x
-    assert all(i['ok'] and i['code']==0 and len(log(mode,i['case']))>0 for i in last.values()),mode
-    if mode=='full':
-        logs=log('full','attempts')
-        assert logs.count('PASS thăm ')==10 and 'Submitted via UI all 10 tickets' in logs
-        assert all('Home + resume OK' in log('full',s) for s in ['return','return:3'])
-        assert 'Lab4 complete []' in log('full','actions:3')
-        if 'attempts' not in last:
-            last['attempts']={'case':'attempts','ok':True,'log':'qa/audit/full/attempts.log'}
-    if mode in ['lite','full','edge']:
-        status=dict(first_attempts=len(initial),first_failures=[k for k,x in initial.items() if not x['ok']],passed=len(last),checks=list(last.values()))
-        (root/mode/'verified.json').write_text(json.dumps(status,ensure_ascii=False,indent=2),encoding='utf8')
-    return set(last)
-base=check('qa')
-assert len(base)>=35
-for extra,mark in [('dialog','keyboard focus OK'),('offsets','10 tickets x 2'),('offsets:3','10 tickets x 2'),('touch','Passed touch'),('desk5:st','restart and custom task bounds OK'),('bounds:fa','451 viewports checked. 0 issues')]:
-    assert mark in log('qa',extra),extra
-    base.add(extra)
-for name in ['walk','walk:o','walk:3','walk:3o']:
-    s=log('qa',name)
-    for i,l in enumerate([40,45,70,43],1):
-        assert f'Lab {i} {l} of {l}' in s
-    assert '198 all CSV files tested. Failures 0' in s
-for test in ['lab5','lab5:3']:
-    assert 'All 10 Lab 5 draws passed' in log('qa',test)
-for name,expected in [('qa-boards',451),('qa-layout-flat',380),('qa-layout-3d',280)]:
-    boxes=data(name)
-    assert len(boxes)==expected
-    for box in boxes:
-        assert not any(box[k] for k in ['doc','tiny','cover','sides','cut','clips']) and box['modal']<=1,box
-lt=data('lt-run/results')
-assert len(lt['results'])==len(lt['clipped'])==10
-assert all(row['maxErr']<=.0001 and max(row['traceErrors'])<.005 for row in lt['results'])
-lt_text=[]
-for i,(a,b) in enumerate(zip(lt['results'],lt['clipped']),1):
-    assert all(a[x]==b[x] for x in ('k','r','v','f'))
-    assert b['values'][1]<a['values'][1]
-    lt_text.append(f"| {i} | {a['k']} | {a['r']} | {str(a['v']).replace('.',',')} | {a['f']} | {str(a['o']).replace('.',',')} | {num(a['measure']['vout_pp'],4)} | {num(a['measure']['a'],4)} | {str(b['o']).replace('.',',')} | {num(b['values'][1],4)} |")
-rows='\n'.join(lt_text)
-if '--preflight' in sys.argv:
-    print('Source checks verified',len(base),'LTspice rows',len(lt_text));sys.exit(0)
-release_list=[];hashes=[]
-for tag,short,videos in [('full','Day-du',11),('lite','Khong-video',0)]:
-    checks=check(tag)
-    assert checks.issuperset({'portable','media','edge','actions','actions:3','full','desk5','desk5:3','touch','dialog','offsets'})
-    assert 'no network requests or console errors' in log(tag,'portable')
-    assert f'48 images {videos} videos errors 0' in log(tag,'media')
-    fn=Path('CE124-Lab01-05-'+short+'.zip')
-    with ZipFile(fn) as z:
-        names=z.namelist()
-        assert len(names)==71+videos and sum(n.endswith('.mp4') for n in names)==videos
-        assert len(names)==len(set(names)) and not z.testzip()
-        for n in names:
-            file=Path('qa/unzip-'+tag)/n
-            assert file.is_file() and hashlib.sha256(z.read(n)).hexdigest()==digest(file).lower()
-            if tag=='full':
-                assert digest(file)==digest(Path('web')/Path(n).relative_to('CE124-Lab01-05')),n
-    release_list.append(f"| [{'Đầy đủ' if videos else 'Không video'}]({fn}) | {num(fn.stat().st_size/1048576,2)} MiB | {len(names)} | {videos} | {len(checks)}/{len(checks)} |")
-    hashes.append(digest(fn)+'  '+fn.name)
-links='\n'.join(release_list)
-gpu_stats=[]
-for name,label,expected in [('portable','Mở đủ năm lab và trở về trang chủ','Offline OK, no network requests or console errors'),('actions','Thao tác và nộp phiếu Lab 1–4','Lab4 complete []'),('desk5','Lab 5, thăm 8, lưu và khôi phục kết quả','restart and custom task bounds OK')]:
-    text=read(root/f'gpu-{name}.log')
-    assert expected in text and '[CE124-QA-STOP]' not in text
-    assert 'Hardware WebGL:' in text and not re.search('swiftshader|llvmpipe|software raster',text,re.I)
-    if name=='portable':
-        matches=re.findall(r'Lab (\d) rendered on (.+) \d+x\d+',text)
-        assert [j for j,_ in matches]==list('12345')
-        adapter=matches[0][1]
-        assert all(g==adapter for _,g in matches)
-    samples,avg,peak=map(int,re.search(r'System CPU samples .*? (\d+) average (\d+) peak (\d+)',text).groups())
-    gpu_stats.append(f'| [{label}](qa/audit/gpu-{name}.log) | {samples} | {avg}% | {peak}% |')
-gpu_table='\n'.join(gpu_stats)
-edge=check('edge')
-assert edge.issuperset({'portable','media','touch','dialog','edge','actions','desk5:st'})
-edge_browser=log('edge','portable')
-assert 'Microsoft Edge' in edge_browser and 'Offline OK' in edge_browser
-edge_devices=re.findall(r'Lab (\d) rendered on (.+) \d+x\d+',edge_browser)
-assert [n for n,_ in edge_devices]==list('12345')
-assert not re.search('swiftshader|llvmpipe|software raster',edge_browser,re.I)
-all_media=data('full-streams')
-assert len(all_media)==11 and len({x['name'] for x in all_media})==11
-frames=sum(i['frames'] for i in all_media)
-runtime=round(sum(i['seconds'] for i in all_media))
-clock=f'{runtime//60} phút {runtime%60} giây'
-date=datetime.now().strftime('%d/%m/%Y')
-Path('SHA256SUMS.txt').write_text('\n'.join(hashes)+'\n',encoding='ascii')
-result=f"""# CE124 · Kiểm thử Lab 01–05
-
-Bản kiểm tra ngày {date} · Cre: Nguyễn Trung Kiên
-
-[Mở web trên máy này](web/index.html) · [Hướng dẫn](web/HUONG-DAN.txt) · [Mã SHA-256](SHA256SUMS.txt)
-
-## Bản đang mở từ Desktop
-
-Shortcut **CE124 - Lab 01-05 3D** trỏ tới trang chủ trong thư mục web. Trong phiên Chrome thử ngoại tuyến, từng lab đã mở và tạo được vùng vẽ 3D trên GPU phần cứng. Trình duyệt báo cùng một thiết bị ở cả 5 lab.
-
-**{adapter}**
-
-| Lượt thử nối tiếp trên web | Số mẫu | CPU trung bình | CPU cao nhất ghi nhận |
-|---|---:|---:|---:|
-{gpu_table}
-
-Tải CPU là số đo của cả máy, lấy mẫu cách nhau khoảng một giây. Các số này không cho biết nhiệt độ. Phiên thử dùng hồ sơ Chrome riêng, có thể khác thiết lập tăng tốc đồ họa trong hồ sơ cá nhân.
-
-[Trang chủ](qa/audit/release-home.jpg) · [Đo điện trở ở Lab 1](qa/audit/release-lab1.jpg) · [Máy hiện sóng Lab 5](qa/audit/desk5-3-worksheet.jpg)
-
-## Bản gửi bạn học
-
-Giải nén trọn thư mục rồi mở **CE124-Lab01-05/index.html** bằng Chrome. Bản gọn giữ ảnh, bảng đo và các mạch LTspice. Để xem nhanh trên máy thiếu WebGL 2, chọn **Bàn 2D cho cả 5 lab** ở trang đầu.
-
-| Gói | Dung lượng | Tệp | Video | Nhóm thử sau giải nén |
-|---|---:|---:|---:|---:|
-{links}
-
-Cả hai gói đã qua kiểm tra CRC và đối chiếu SHA-256 từng tệp sau giải nén. Mỗi tệp trong gói đầy đủ khớp với tệp đang dùng trong thư mục web. Khi Chrome ở chế độ ngoại tuyến, mở được năm lab từ trang chủ, quay lại đúng lab vừa dùng và tải được gói LTspice trùng với tệp gốc. Bản không video đã ẩn các nút phát.
-
-## Nội dung đã thử
-
-| Lab | Phạm vi | Kết quả |
-|---|---|---:|
-| 1 | Điện trở, POT, tụ, diode, BJT và MOSFET. Kiểm tra tâm 37 chân theo nhóm, chiều que và thang đo. | 40/40 lượt |
-| 2 | Đặc tuyến diode, chỉnh lưu bán kỳ và toàn kỳ, nối mass, phép trừ hai kênh. | 45/45 lượt |
-| 3 | CE1, CE2, CC, phân cực, đo dòng, độ lợi AC và hai mẫu thi CE. | 70/70 lượt |
-| 4 | JFET và MOSFET, khảo sát điện áp, điểm làm việc và dạng sóng. | 43/43 lượt |
-| 5 | Hai mạch op-amp, POT và Rf, máy phát, thử CH1, đo Pk-Pk, chấm độ lợi có dấu. | 10/10 thăm trên cả hai bàn |
-
-- **Phiếu đo.** Mỗi lượt trong 198 lượt của Lab 1–4 được nộp và kiểm tra CSV trên bàn 2D và 3D, lần lượt với ZOYI VC17B+ và Keysight U1233A. Có 24 câu tự kiểm tra, đã thử trả lời đúng, sửa đáp án và xem lời giải.
-- **Thiết bị.** Đã kiểm tra các cặp que, đảo chiều khi đo Ω, chọn sai thang, cắm nhầm chân, khóa POT sau khi nhấc que và mở lại. Thử HiZ, dấu offset, hệ số que và Probe từng kênh, Auto Set, Measure và STOP. Thử sai rồi sửa số liệu, tải lại bài, hết giờ lúc hộp thoại đang mở, chuyển sang bàn mẫu rồi quay lại, trình duyệt chặn lưu và dữ liệu hỏng.
-- **Giao diện.** 451 lượt cho 41 bài Lab 1–4, 380 lượt cho trang chủ và các màn hình 2D, 280 lượt cho Lab 5 ở chế độ 3D. Đã kiểm tra nút bị che, tràn ngang, cắt chữ và chiều cao vùng vẽ ở dải rộng 320–1.920 px. Thử thêm đổi hướng, chạm, phím và điều khiển nguồn của máy hiện sóng.
-- **Tư liệu.** Kiểm tra 48 lượt xem ảnh ở Lab 1–4 và 8 mục đối chiếu ảnh ở Lab 5. Đã mở 11 video bằng Chrome, thử các mốc phát Lab 3–4 và giải mã toàn bộ hình, tiếng bằng FFmpeg. Tổng cộng {count(frames)} khung hình trong khoảng {clock}.
-
-### Thử trên bản giải nén
-
-- Đã chọn lần lượt 10 thăm trên bản đầy đủ bằng cách cố định lượt bốc trong phiên kiểm thử. Tất cả thao tác còn lại đi qua các nút và ô nhập của web. Đã thử điền sai dấu offset và chỉnh lệch hệ số Probe trước khi sửa lại. Mỗi thăm đều hoàn thành đủ 7 bước.
-- [Thăm 1](qa/audit/exam-1.jpg) đo giữa R1 và P1 được 2,900 kΩ. [Thăm 8](qa/audit/exam-8.jpg) đo giữa P2 và T11 được 400 Ω. Nếu đo cả Rf thì kết quả phải gồm thêm điện trở 100 Ω.
-- Trong lần đầu chạy chuỗi thao tác 3D, công cụ thử dừng khi quay về trang chủ. Đã bổ sung bước đợi trang tải xong, kiểm tra riêng qua logo và nút Back rồi chạy lại chuỗi thao tác. Cả 13 lượt quay lại đều khớp lab, 5 lượt mở lại POT giữ nguyên số đã đặt. Nhật ký đầu tiên và kết quả kiểm tra lại được lưu riêng.
-- [Mở cả 5 lab trong Edge](qa/audit/edge/portable.log) cũng dùng GPU. Đã kiểm tra thêm chế độ ngoại tuyến, ảnh, video, VOM, máy hiện sóng, thao tác chạm, nộp phiếu và chuyển sang 2D khi WebGL bị tắt.
-
-## Đối chiếu LTspice ở Lab 5
-
-Đã lấy hai sơ đồ từ [gói LM358](web/resources/CE124-Lab5-LM358.zip), chạy LTspice cho từng thăm với hai giá trị offset và so với dữ liệu trên web. Cột A lấy dấu theo loại mạch. Giá trị Vout là điện áp đỉnh–đỉnh. “Chạm đáy” là trường hợp lý thuyết cho Vout nhỏ nhất bằng 0 V. Đây là số liệu mô phỏng.
-
-| Thăm | Hình | Rf (Ω) | Vin (Vpp) | Hz | Offset (V) | Vout (Vpp) | A | Offset chạm đáy (V) | Vout khi chạm đáy (Vpp) |
-|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-{rows}
-
-Trong **Thử offset**, đường xanh dùng mô hình giới hạn 0–10,5 V của web. Chấm tím là kết quả chạy sẵn bằng LTspice ở hai mức so sánh của mỗi thăm. Mô hình LM358 có thể xén đáy sớm hơn. Tệp .asc cần LTspice để thay thông số và mô phỏng lại.
-
-## Giới hạn kiểm thử
-
-Các lượt ban đầu trên Windows dùng SwiftShader để vẽ bằng CPU. Sau khi chuyển bộ thử sang GPU, đã xác minh lại trực tiếp vùng vẽ của từng lab, chạy từng lượt riêng và kiểm tra các luồng chính trên bản phát hành. Cảm ứng được giả lập trong trình duyệt. Một phần kiểm tra hàng loạt gọi trực tiếp các hàm xử lý của bàn thử để giảm thời gian dựng hình. Các lượt bấm, kéo, chạm, nộp bài và mở hai gói đã giải nén kiểm tra thêm luồng sử dụng thực tế. Chưa đối chiếu trên KIT thật, điện thoại vật lý hoặc mọi trình duyệt. Số đọc trên web chỉ dùng để luyện tập.
-
-## Dữ liệu đối chiếu
-
-[Nhật ký kiểm thử chính](qa/audit/qa/results.json) · [Lần đầu giải nén](qa/audit/full/results-first.json) · [Kiểm tra lại](qa/audit/full/partial.json) · [10 thăm](qa/audit/full/attempts.log) · [Bản đầy đủ](qa/audit/full/verified.json) · [Bản gọn](qa/audit/lite/verified.json) · [Edge](qa/audit/edge/verified.json) · [LTspice](qa/audit/lt-run/results.json) · [Giải mã video](qa/audit/full-streams.json)
-
-Khi trình duyệt chuyển việc mở ZIP sang trình tải xuống, nhật ký có thể ghi yêu cầu điều hướng tệp bị hủy. Bài kiểm tra đọc trực tiếp tệp LTspice đã tải, đối chiếu từng byte với tệp gốc. Các nhật ký thuộc thư mục phát triển, nằm ngoài gói gửi bạn học. Nếu chia sẻ công khai, cần kiểm tra quyền sử dụng ảnh và video lớp.
+"""Validate a complete CE124 Studio release, then produce the public QA note.
+Run from the root. No ignored paths or machine-specific logs are linked in the note.
 """
-Path('Kiem-thu-CE124.md').write_text(result,encoding='utf-8',newline='\n')
-print('Report verified.',links,'Video',clock,'Frames',frames)
+import hashlib
+import json
+from pathlib import Path
+import re
+import subprocess
+import sys
+from zipfile import ZipFile
+
+from compare_bjt import compare as compare_bjt
+from compare_ce2 import scenarios as ce2_inputs
+from package import lite_copy
+
+root = Path("qa/audit/v2")
+dist = "CE124-Lab01-05"
+modes = ["qa", "web", "edge", "full", "lite"]
+counts = [40, 144, 86, 102]
+total = sum(counts)
+if not __debug__:
+    raise SystemExit("Run with Python assertions enabled")
+
+
+def read(file):
+    return Path(file).read_text(encoding="utf-8-sig")
+
+
+def digest(file):
+    with Path(file).open("rb") as stream:
+        h = hashlib.sha256()
+        for chunk in iter(lambda: stream.read(2**20), b""):
+            h.update(chunk)
+        return h.hexdigest()
+
+
+def num(n, places=2):
+    return f"{n:.{places}f}".replace(".", ",")
+
+
+def suite(mode, flag):
+    return subprocess.check_output(["node", "qa/suite.cjs", mode, flag], encoding="utf-8").strip()
+
+
+def log(mode, test):
+    return read(root / mode / (test.replace(":", "_") + ".log"))
+
+
+def verify_suite(mode):
+    folder = root / mode
+    tasks = json.loads(suite(mode, "--list"))
+    report = json.loads(read(folder / "results.json"))
+    assert sorted(a["case"] for a in report) == sorted(tasks), f"Incomplete {mode}"
+    assert suite(mode, "--fingerprint") == read(folder / "inputs.sha256"), f"Stale {mode} inputs"
+    for item in report:
+        name = item["case"]
+        assert item["ok"] and item["code"] == 0, (mode, name)
+        content = log(mode, name)
+        assert content.strip() and "[CE124-QA-STOP]" not in content, (mode, name)
+        if "Hardware WebGL:" in content:
+            assert not re.search("swiftshader|llvmpipe|software raster", content, re.I), (mode, name)
+    if mode != "qa":
+        assert "Offline OK, no network requests or console errors" in log(mode, "portable")
+        m = re.search(r"total (\d+) images (\d+) videos errors 0", log(mode, "media"))
+        assert m and int(m[1]) >= 48 and int(m[2]) == (0 if mode == "lite" else 11), mode
+    return len(tasks)
+
+
+def verify_source():
+    n = verify_suite("qa")
+    for name in ("walk", "walk:o", "walk:3", "walk:3o"):
+        s = log("qa", name)
+        for lab, count in enumerate(counts, 1):
+            assert f"Lab {lab} {count} of {count} {count} rows" in s, name
+        assert f"{total} all CSV files tested. Failures 0" in s
+    for name in ("lab5", "lab5:3"):
+        assert "All 10 Lab 5 draws passed" in log("qa", name)
+    for name in ("offsets", "offsets:3"):
+        assert "10 tickets x 2" in log("qa", name)
+    for name in ("dual", "dual:3"):
+        assert all(k + " VB 12V" in log("qa", name) for k in ("ce1", "ce2", "cc"))
+    assert log("qa", "bjtSummary").count("Kirchhoff") == 3
+    assert log("qa", "sweep").count("groups, missing reading") == 8
+    assert all(f"d{i} 10 groups" in log("qa", "sweep") for i in range(1, 5))
+    assert "KIT03/d2 mV 5 " in log("qa", "realism")
+    assert "KIT03/d3 mV 10 " in log("qa", "realism")
+    assert "PASS 10 AC then RF" in log("qa", "tables")
+    assert "30 layouts OK" in log("qa", "extra")
+    for label in ("256 comparator", "5001 ADC", "all 8 jumper"):
+        assert label in log("qa", "multirail")
+    for name, check in [("dialog", "keyboard focus OK"), ("touch", "Passed touch"),
+                        ("desk5:st", "restart and custom task bounds OK")]:
+        assert check in log("qa", name), name
+    layouts = []
+    for label, case in [("qa-boards", "bounds:fa"), ("qa-layout-flat", "bounds:f"),
+                        ("qa-layout-3d", "bounds:3")]:
+        rows = json.loads(read(root / (label + ".json")))
+        assert len(rows) > 0 and f"{len(rows)} viewports checked. 0 issues" in log("qa", case)
+        for row in rows:
+            assert not any(row.get(k) for k in ("doc", "tiny", "cover", "sides", "cut", "clips")) and row["modal"] <= 1, row
+        layouts.append(len(rows))
+    lt = json.loads(read(root / "lt-run/results.json"))
+    assert len(lt["results"]) == len(lt["clipped"]) == 10
+    table = []
+    for j, (a, b) in enumerate(zip(lt["results"], lt["clipped"]), 1):
+        assert a["index"] == j and a["trace"] == b["trace"] == 361
+        assert a["maxErr"] < .0001 and max(a["traceErrors"]) < .005
+        assert all(a[k] == b[k] for k in ("k", "r", "v", "f"))
+        assert abs(b["o"]) == b["v"] / 2
+        table.append(f"| {j} | {a['k']} | {a['r']} | {num(a['v'], 1)} | {a['f']} | {num(a['o'], 2)} | "
+                     f"{num(a['measure']['vout_pp'], 4)} | {num(a['measure']['a'], 4)} | "
+                     f"{num(b['o'], 2)} | {num(b['values'][1], 4)} |")
+    metric = re.search(r"PASS (\d+) comparisons and constraints", log("qa", "realism"))
+    assert metric
+    return n, layouts, "\n".join(table), metric[1]
+
+
+def verify_archive(mode, short, videos):
+    name = Path(f"{dist}-{short}.zip")
+    folder = Path(f"qa/unzip-{mode}")
+    base = folder / dist
+    expect = {p.relative_to("web").as_posix() for p in Path("web").rglob("*")
+              if p.is_file() and (videos or not p.as_posix().startswith("web/Video/"))}
+    actual = {p.relative_to(base).as_posix() for p in base.rglob("*") if p.is_file()}
+    assert actual == expect, actual ^ expect
+    with ZipFile(name) as z:
+        files = z.namelist()
+        assert len(files) == len(set(files)) == len(expect)
+        assert set(files) == {f"{dist}/{f}" for f in expect}
+        assert sum(f.endswith(".mp4") for f in files) == videos
+        assert z.testzip() is None
+        for f in sorted(expect):
+            val = digest(base / f)
+            assert hashlib.sha256(z.read(f"{dist}/{f}")).hexdigest() == val, f
+            source = Path("web") / f
+            expected = digest(source) if videos else hashlib.sha256(lite_copy(f, source.read_bytes())).hexdigest()
+            assert val == expected, f
+    return name, len(files), digest(name)
+
+
+def verify_samples():
+    # A local rerun must agree with the tables used by the web build. A
+    # lightweight test checkout is also valid without regenerating the tables.
+    files = [
+        ("qa/bjt-loaded/ce2-grid.js", "src/ce2-grid.js"),
+        ("qa/bjt-loaded/compare.json", "qa/reference-bjt.json"),
+        ("qa/amp-check/comparison.json", "qa/reference-amp.json"),
+        ("qa/rect-check/comparison.json", "qa/reference-rect.json"),
+    ]
+    for src, dst in files:
+        if Path(src).is_file():
+            assert read(src) == read(dst), f"Review LTspice results in {src}"
+    numbers = log("qa", "realism")
+    assert "Guarded outside input range 6 of 71" in numbers
+    assert "Lab 1 · pair tests" in log("qa", "pairs")
+    assert log("qa", "tables").count("Bench edges and reload") == 3
+    assert "Electrical checks" in log("qa", "science")
+    assert "Upgrade OK" in log("qa", "upgrade")
+    assert "All 10 Lab 5" in log("qa", "lab5:3")
+
+
+def verify_streams():
+    data = json.loads(read(root / "full-streams.json"))
+    movies = sorted((Path("web") / "Video").glob("*.mp4"))
+    assert len(data) == len(movies) == 11
+    assert [row["name"] for row in data] == [p.name for p in movies]
+    assert all(row["sha256"] == digest(movie) for row, movie in zip(data, movies)), "Video changed since decode"
+    assert all(row["frames"] > 1 and row["seconds"] > 0 for row in data)
+    return sum(row["frames"] for row in data), sum(row["seconds"] for row in data)
+
+
+def release():
+    n, layout, table, metric = verify_source()
+    verify_samples()
+    dc = compare_bjt()
+    t10, t11 = ce2_inputs()
+    assert len(dc) == 6 and all(d["count"] == 6 for d in dc.values())
+    dc_text = "\n".join(f"| {k} | {num(d['mae'], 3)} | {num(d['maximum'], 3)} |" for k, d in dc.items())
+    print("Verified source", n, "suites,", sum(layout), "layouts,", metric, "model comparisons")
+    if "--preflight" in sys.argv:
+        return
+    tests = dict(qa=n)
+    tests.update({mode: verify_suite(mode) for mode in modes[1:]})
+    web_rows = json.loads(read(root / "web-layout-flat.json"))
+    assert len(web_rows) and f"{len(web_rows)} viewports checked. 0 issues" in log("web", "bounds:f")
+    frames, seconds = verify_streams()
+    archives = [
+        verify_archive("full", "Day-du", 11),
+        verify_archive("lite", "Khong-video", 0),
+    ]
+    assets = []
+    for path, count, checksum in archives:
+        mib = num(path.stat().st_size / 2**20)
+        assets.append(f"| [{path.name}](https://github.com/kiennguyen198/CE124-Studio/releases/download/v2.0.0/{path.name}) | {count} | {mib} MiB |")
+    checksums = "".join(f"{h.upper()}  {name.name}\n" for name, _, h in archives)
+    body = f"""# CE124 Studio v2.0.0 · Kết quả kiểm thử
+
+[Mở trang thực hành](https://kiennguyen198.github.io/CE124-Studio/) · [Cách sử dụng](web/HUONG-DAN.txt) · [Đối chiếu mạch với KIT và LTspice](Doi-chieu-CE124.md)
+
+## Kết quả phát hành
+
+Đạt **{sum(tests.values())}/{sum(tests.values())} ca** trên năm bộ kiểm thử. Cùng một kịch bản trên hai bản đóng gói hoặc hai trình duyệt được tính thành hai ca. Phần kiểm thử tự động đánh giá phần mềm. Sai lệch với các báo cáo thực tế được ghi riêng trong [bảng đối chiếu](Doi-chieu-CE124.md), đặc biệt với Vout của CE2.
+
+| Bộ kiểm thử | Ca đạt | Nội dung |
+| --- | ---: | --- |
+| Bản thử Chrome | {n} | Ma trận phép đo, đấu dây, nguồn, lưu và mở lại, CSV, hiển thị, mô hình điện |
+| Bản phát hành Chrome | {tests['web']} | Mở từ thư mục web, hiển thị 2D và 3D, ảnh, video và thao tác |
+| Bản phát hành Edge | {tests['edge']} | Mở ngoại tuyến, cảm ứng giả lập, thao tác, phiếu và tài nguyên |
+| ZIP đầy đủ sau giải nén | {tests['full']} | Mở từ tệp, kiểm tra thiết bị, phiếu, thử lại và trình phát |
+| ZIP gọn sau giải nén | {tests['lite']} | Thao tác ngoại tuyến, không tải video |
+
+## Đi hết các bài
+
+| Lab | Lượt mỗi tổ hợp | Tổng lượt ghi thử |
+| --- | ---: | ---: |
+| 1 · Linh kiện | {counts[0]} | {counts[0]*4} |
+| 2 · Diode và chỉnh lưu | {counts[1]} | {counts[1]*4} |
+| 3 · BJT | {counts[2]} | {counts[2]*4} |
+| 4 · FET | {counts[3]} | {counts[3]*4} |
+| **Tổng** | **{total}** | **{total*4}** |
+
+Ma trận gồm hai VOM ZOYI và Keysight, mỗi loại thử trên bàn 2D và 3D. Chương trình thao tác qua các điều khiển, thử nhập sai, đọc thiết bị, ghi kết quả và kiểm tra tệp CSV. Khi chạy hàng loạt ở 3D, chế độ kiểm thử cập nhật tọa độ thay cho việc vẽ toàn bộ mỗi khung hình. Các ca trỏ chuột, chạm và kiểm tra giao diện được chạy riêng. Các ca WebGL yêu cầu trình kết xuất phần cứng.
+
+- **Lab 1** kiểm tra cặp đo trên 37 điểm theo nhóm linh kiện, cả hai chiều que, thang đo, OL và bù dây.
+- **Lab 2** kiểm tra cả ba đại lượng của từng điểm I–V trên D1–D4, lỗi khi thiếu lượt, chiều biến thiên của đặc tuyến và dữ liệu CSV. Với D2, quét thêm 1.001 vị trí từ 100 đến 10.100 Ω tổng. Kiểm tra Vpp sau sụt áp và phép trừ CH1 − CH2 trên cầu.
+- **Lab 3** cắm hai giắc, bật nhánh sai, thử đồng thời hai nguồn và chuyển H khi đang cấp điện. Kiểm tra cơ chế cấp nguồn sau khi mở lại trang, ghép bảng DC và AC theo VCC, đo IE tại từng vị trí POT1 rồi đo sóng.
+- **Lab 4** kiểm tra các cặp VGS–VDS của Q2, ghép VGS, VDS, VRD, ID cho JFET và MOSFET. Phiếu cũ thiếu thông tin vẫn đọc được, nhưng lượt không đủ để ghép sẽ cần đo lại.
+- **Lab 5** hoàn thành 10 thăm khuếch đại ở 2D và 3D. Thử hệ số đầu dò, đo Rf, đổi offset, mất tín hiệu, lưu kết quả và giới hạn thông số tự đặt. Bảng 2 và 4 có 10 dòng, thêm ba trường hợp sát giới hạn hoặc bị xén, kiểm tra lại sau tải trang và xuất CSV.
+- **Ba mạch mở rộng 2D** kiểm tra 256 cấu hình bộ so sánh, 5001 vị trí POT5 của ADC và 8 tổ hợp jumper cầu Wien. Kiểm tra sai mã và nguồn thiếu, hiệu chỉnh, sửa giá trị Bảng 6 đã lưu, khóa POT6 và đo Ω sau khi cách ly.
+- **Lưu phiếu** kiểm tra tải lại, trở về sau khi hết giờ thi và khôi phục từ tab ngoại tuyến khi kho lưu chính trống. Thử riêng dữ liệu thiết bị hỏng, hàng sai định dạng và trình duyệt chặn lưu. Khi cả hai nơi lưu đều không dùng được, hãy xuất CSV trước khi đóng trang.
+- **Hiển thị** kiểm tra {layout[0]} trường hợp bố trí KIT, {layout[1]} trường hợp 2D và {layout[2]} trường hợp 3D ở bản thử, thêm 30 bố cục của mạch mở rộng. Bản phát hành được kiểm lại ở {len(web_rows)} trường hợp bố trí. Đây là các kích thước và trạng thái cửa sổ do trình duyệt mô phỏng.
+- **Mô hình điện** vượt qua {metric} so sánh và điều kiện số học của `qa/realism.cjs`. Số này bao gồm nhiều mẫu trong một chu kỳ. Xem [số cấu hình, phép đo và miền hiệu lực](Doi-chieu-CE124.md).
+
+## Lab 3 · So với một bộ số đo trên KIT
+
+[Đối chiếu sáu điểm phân cực](qa/compare_bjt.py) của CE1, CE2 và CC với các Bảng 3, 8 và 13 trong [báo cáo Lab 3](https://www.scribd.com/document/1047351339/LeAnhTu-24521908-lab3-1). Mỗi đại lượng có sáu giá trị. Cột MAE lấy trung bình trị tuyệt đối của các chênh lệch. Nguồn trong mô phỏng ở mức danh định. Số liệu này chưa cho biết sai số trên các bo khác hoặc khi đo xoay chiều.
+
+| Đại lượng | MAE | Chênh lệch lớn nhất |
+| --- | ---: | ---: |
+{dc_text}
+
+**CE2, kiểm tra riêng ở 998 Hz.** Ảnh ở [trang 13](https://github.com/xp1708/CE124/blob/9896b52d5ad4eba3c88b51f6f0daaf7ff8033e1a/Tailieu_Lab/Lab03_CE124_BaoCao.pdf#page=13) ghi CH1 216 mVpp và CH2 1,64 Vpp. Giữ số đọc CH1 ở 216 mVpp, [mã đối chiếu](qa/compare_ce2.py) cho ra {num(t10['vo'], 3)} Vpp nếu CH1 ở T10 và {num(t11['vo'], 3)} Vpp nếu ở T11. Chưa biết chân CH1 trong ảnh. Đây là hai cách kiểm tra một ảnh duy nhất. Xem [đối chiếu CE2](Doi-chieu-CE124.md) để phân biệt với Bảng 11 ở 10 kHz.
+
+## Lab 5 · Kiểm tra riêng hai sơ đồ LTspice đi kèm
+
+Bảng dùng nguồn áp trực tiếp ở Vin theo sơ đồ .asc. Trên bàn, máy phát có trở kháng ra 50 Ω nên phải đọc lại CH1. Mỗi thăm chạy một lần ở offset gợi ý và một lần ở mốc ±Vin_pp/2. Mỗi lần so 361 điểm dạng sóng với dữ liệu đã lưu. Cột A có dấu theo mạch. Cột cuối giúp nhận ra trường hợp đáy sóng bị giới hạn.
+
+| Thăm | Hình | Rf (Ω) | Vin (Vpp) | f (Hz) | Offset (V) | Vout (Vpp) | A | Offset biên (V) | Vout tại biên (Vpp) |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+{table}
+
+## Gói ngoại tuyến
+
+| Tệp | Số tệp bên trong | Dung lượng |
+| --- | ---: | ---: |
+{chr(10).join(assets)}
+
+Đã kiểm tra danh sách tệp, CRC và SHA-256 sau khi giải nén. Hai gói dùng cùng mã mô phỏng, bản gọn bỏ 11 video và điều chỉnh các mục liên quan trong giao diện và hướng dẫn. Đã giải mã đủ hình và tiếng của 11 video trong gói đầy đủ, tổng cộng {frames} khung hình và {num(seconds)} giây. [Tệp SHA-256](SHA256SUMS.txt) dùng để kiểm tra gói tải về.
+
+Xem [cách chạy lại](README.md#dựng-và-kiểm-tra-trên-máy-phát-triển). Báo cáo được tạo bằng `python -X utf8 qa/report.py`. Công cụ đối chiếu dấu vân tay tệp đầu vào, yêu cầu đủ các ca đã định và dừng nếu thiếu kết quả.
+"""
+    Path("SHA256SUMS.txt").write_text(checksums, encoding="ascii", newline="\n")
+    Path("Kiem-thu-CE124.md").write_text(body, encoding="utf8", newline="\n")
+    print("Verified", tests, "total", sum(tests.values()))
+    print(checksums)
+
+
+if __name__ == "__main__":
+    release()

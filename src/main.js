@@ -1,3 +1,4 @@
+const progressStore=require('./progress');
 function act(a){
  let [cmd,i,j]=a.split('-');
  const inside=$('dialog').open;
@@ -13,6 +14,7 @@ function act(a){
  if(cmd==='chooseLead'){active=-1;pickLead(idx);if(active===idx)pinsMenu();return}
  if(cmd==='pin'){if(connect(idx,+j)){if(active!==-1&&+j)pinsMenu();else close()}return}
  if(cmd==='hd'){toggleHD(idx);supplyMenu();return}
+ if(cmd==='rail'){togglePS(idx);supplyMenu();return}
  if(cmd==='sjack'){toggleJ(idx);supplyMenu();return}
  if(cmd==='switch'){if(selectPort!==idx)changeVoltage();supplyMenu();return}
  if(cmd==='jack'){vmPlug(idx);meterMenu();return}
@@ -42,6 +44,8 @@ function act(a){
   case 'advancePrep':return prep(warmIndex+1);
   case 'sheet':return openSheet();
   case 'allRows':return openSheet(false,true);
+  case 'csvBjt':if(lab===3)return downloadData(bjtReport(circ,record),'DC-AC-'+circ.id);return;
+  case 'csvPoints':return downloadData(pointReport(),'theo-diem');
   case 'csv':return downloadData(Object.values(record));
   case 'nextUnit':close();return nextUnit();
   case 'nextLine':return nextLine();
@@ -85,6 +89,7 @@ function act(a){
   case 'jumpers':case 'supplyMenu':return supplyMenu();
   case 'meterMenu':return meterMenu();
   case 'meter0':case 'meter1':useVm(+a.slice(-1));return refresh(meterMenu);
+  case 'rel':vmMode(1);return refresh(meterMenu);
   case 'hold':vmMode(5);return refresh(meterMenu);
   case 'potFocus':dismiss();return potFocus();
   case 'potPlus':return setPot(pot+1);
@@ -167,6 +172,10 @@ function boot(){
  circ=mapOf(s?.circ);if(!circ||circ.lab!==lab)circ=circuits(lab)[0];
  unitIndex=indexOfSize(s?.unitIndex,circ.units.length)?s.unitIndex:0;
  lineIndex=indexOfSize(s?.lineIndex,U0().steps.length)?s.lineIndex:0;
+ if(s&&s.layout==null&&Number.isInteger(s.lineIndex)){
+  const idx=U0().steps.findIndex((t,i)=>(t.slot??i)===s.lineIndex);
+  if(idx>=0)s.lineIndex=lineIndex=idx;
+ }
  record=readRows(saved?.record);notes=typeof saved?.notes==='string'?saved.notes:'';
  document.title='CE124 · Lab 0'+lab+' · '+subjects[lab].name;
  if(sizeMobile())$('workspace').classList.add('hideGuide');

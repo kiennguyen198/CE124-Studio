@@ -13,7 +13,7 @@ function popup(title,html,wide=false) {
 function closeModal(){if($('alertText'))$('alertText').hidden=true;let video=$('film');if(video)video.pause();$('dialog').close();$('modalBody').replaceChildren()}
 function syncClock(){$('exam').textContent=mode==='exam'?'Dừng · '+clockLabel(examRemaining):'Thi thử'}
 function render(){
- psOn=[powerOn&&validSupply()===12,powerOn&&validSupply()===5,false,false];
+ psOn=[railOn(12),railOn(5),false,false];
  sys=buildSystem();
  if(window.ready3){syncScene();updateUI();storeProgress()}
 }
@@ -34,7 +34,7 @@ function updateUI(){
  $('labname').textContent='LAB 0'+lab;
  replace('circuit',choices.map(c=>opt(c.id,c.name+(lab===1?' · T'+c.nt[0]+'–T'+c.nt.at(-1):''),c===circ)).join(''));
  replace('unit',circ.units.map((u,i)=>opt(i,u.name,i===unitIndex)).join(''));
- replace('step',U0().steps.map((s,i)=>opt(i,(record[groupKey()+'-'+i]?'✓ ':'')+(i+1)+'. '+s.name,i===lineIndex)).join(''));
+ replace('step',U0().steps.map((s,i)=>opt(i,(recordedStep(i)?'✓ ':'')+(i+1)+'. '+s.name,i===lineIndex)).join(''));
  for(let k of ['circuit','unit','step'])$(k).disabled=exam;
  $('circuit').value=circ.id;$('unit').value=unitIndex;$('step').value=lineIndex;
  $('demobtn').textContent=demo?'Về tự luyện':exam?hints?'Đã gợi ý':'Gợi ý':'Xem mẫu';
@@ -51,12 +51,12 @@ function updateUI(){
  let checks=checkList(),first=checks.find(x=>!x.ok),ok=!first,fields=expectedFields();
  const simpleName=x=>x.act.startsWith('pair')?x.text.split(' · ')[0]+' · cắm dây':x.act==='supplyMenu'?'Chọn nguồn':x.act==='jumpers'?'Kiểm tra jumper':x.act==='meterMenu'?'Thiết lập VOM':x.text;
  replace('check',checks.map((x,i)=>'<button data-act="'+x.act+'" class="tick '+(x.ok?'good':x===first?'todo':'')+'"><b>'+(x.ok?'✓':i+1)+'</b><span>'+cleanText(liveMode()?x.text:simpleName(x))+'</span><small>›</small></button>').join(''));
- const stamp=[keyRow(),ok,mode,!!record[keyRow()],fields.map(f=>f[0]).join('-')].join('/');
+ const stamp=[keyRow(),ok,mode,!!recordedStep(),fields.map(f=>f[0]).join('-')].join('/');
  if(ok){
   if(stamp!==lastTab||demo){
    $('answer').innerHTML=demo?
     '<div class="call">'+fields.map(([n,u,v])=>cleanText(n)+' <b class="mint">'+(Number.isFinite(v)?shortN(v,5):v)+' '+u+'</b>').join('<br>')+'</div><div class="row" style="margin-top:9px">'+action('nextLine','Mẫu tiếp →','primary')+action('demo','Tự luyện')+'</div>':
-    '<form id="formRead"><div class="inlineForm">'+fields.map(([k,u,v],i)=>'<label>'+cleanText(k)+(u?' · '+u:'')+'<input id="n'+i+'" inputmode="'+(t.ol?'text':'decimal')+'" autocomplete="off" placeholder="'+(t.ol?'OL':'…')+'"></label>').join('')+'</div><div class="row"><button type="submit" class="primary">'+(exam?(examPlan?.ticket&&lineIndex<2?'Ghi và tiếp tục':'Nộp bài'):record[keyRow()]?'Ghi lại':'Kiểm tra và ghi')+'</button>'+(exam?'':action('read','Đọc máy','','type="button"'))+'</div><div id="feedback" class="warn" role="status"></div></form>';
+    '<form id="formRead"><div class="inlineForm">'+fields.map(([k,u,v],i)=>'<label>'+cleanText(k)+(u?' · '+u:'')+'<input id="n'+i+'" inputmode="'+(t.ol?'text':'decimal')+'" autocomplete="off" placeholder="'+(t.ol?'OL':'…')+'"></label>').join('')+'</div><div class="row"><button type="submit" class="primary">'+(exam?(examPlan?.ticket&&lineIndex<2?'Ghi và tiếp tục':'Nộp bài'):recordedStep()?'Ghi lại':'Kiểm tra và ghi')+'</button>'+(exam?'':action('read','Đọc máy','','type="button"'))+'</div><div id="feedback" class="warn" role="status"></div></form>';
   }
   if($('feedback'))$('feedback').textContent=entryFeedback;
  }else {
@@ -86,7 +86,7 @@ function drawDock(){
   let leadButtons=[i,i+1].map(k=>action('lead'+k,leadName(k).split(' · ')[1]+' '+(ends[k]||'–'),active===k?'held':ends[k]?'wired':'','aria-label="'+leadName(k)+' '+(ends[k]||'chưa nối')+'"')).join('');
   clusters+='<div class="cluster" style="--tone:'+leadColorsUI[i]+'">'+action(top,'<span>'+title+'</span>'+(i===2||i===4?'<i>×'+probeReal[i/2-1]+'</i>':'<small>Chỉnh ›</small>'),'dtitle')+leadButtons+'</div>';
  }
- let power=circ.ps?'<div class="cluster tools">'+action('plug',plugged?'J'+plugged+' đã nối':liveMode()?'Nối J'+jackFor(circ.j5?selectPort:circ.ps):'Giắc',plugged?'power':'')+action('power',powerOn?'● '+sys.v+' V':'○ Nguồn',powerOn?'power':'')+
+ let power=circ.ps?'<div class="cluster tools">'+action('plug',plugged?(otherJack?socketList():'J'+plugged+' đã nối'):liveMode()?'Nối J'+jackFor(circ.j5?selectPort:circ.ps):'Giắc',plugged?'power':'')+action('power',powerOn?'● '+sys.v+' V':'○ Nguồn',powerOn?'power':'')+
   (circ.hd.length?action('jumpers','Jumper'+(opened.size?' · '+opened.size:'')):action('supplyMenu','Nguồn'))+
   (circ.vH?action('voltage','H'+circ.vH+' · '+selectPort+' V'):action('view-supply','Bo nguồn'))+'</div>':'';
  let ops=action('pins','Chọn chân')+(circ.circuit?action('output','Output '+(hasOutput()?'ON':'OFF'),hasOutput()?'power':''):action('meterMenu','Đổi thang'));
@@ -127,7 +127,7 @@ function displayCard(){
  if(look==='vom'||look==='supply'||look==='scope'||look==='gen'){
   let text=look==='vom'?'VOM · '+modeTitle():look==='supply'?'Nguồn KIT':look==='scope'?'TDS 2014C':'SDG6022X · CH'+(gi+1);
   let v=look==='vom'?displayVm():look==='supply'?(powerOn?sys.v+' V':'OFF'):look==='scope'?'CH1 '+read(0,4):G().w==='DC'?G().o+' Vdc':hz(G().f);
-  let detail=look==='vom'?(hold?'HOLD':!vmPorts.every(Boolean)?'Thiếu phích':redJack!==keySlot()?'Kiểm tra cổng đỏ':vmIndex?'Keysight U1233A':'ZOYI VC17B+'):look==='supply'?plugged?'J'+plugged+' đã nối':'Chưa nối giắc':look==='scope'?'CH2 '+read(1,4)+' · Pk-Pk':G().w+' · '+fmtV(G().v,'Vpp');
+  let detail=look==='vom'?(hold?'HOLD':!vmPorts.every(Boolean)?'Thiếu phích':redJack!==keySlot()?'Kiểm tra cổng đỏ':vmIndex?'Keysight U1233A':'ZOYI VC17B+'):look==='supply'?socketList()?socketList()+' đã nối'+(circ.j5?' · H'+circ.vH+' chọn '+selectPort+' V':''):'Chưa nối giắc':look==='scope'?'CH2 '+read(1,4)+' · Pk-Pk':G().w+' · '+fmtV(G().v,'Vpp');
   html='<span class="mint">'+text+'</span><span class="value">'+v+'</span>'+detail;
   if(look==='scope'&&task().math&&scope.math&&scope.op===0&&!scopeOff)html+='<p class="gold">Math '+mathDisplay()+'</p>';
   if(look==='gen')html+='<div>Offset '+fmtV(G().o)+'</div>';

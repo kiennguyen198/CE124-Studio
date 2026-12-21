@@ -17,7 +17,10 @@ for(let c of M.book)for(let supply of [0,5,12]){
    close(ib+ic,ie);close(ie*c.re/1000,r['VE (V)']);
    close(r['VE (V)']+r['VCE (V)']+ic*(c.rc+(c.pot?pot:0))/1000,supply);
    close(r['VB (V)']-r['VE (V)'],r['VBE (V)']);close((supply-r['VB (V)'])/c.rt,r['VB (V)']/c.rb+ib/1000);
-   if(supply&&m.region==='Tích cực')close(ic/ib,c.beta)
+   if(supply&&m.region==='Tích cực'){
+    const vbe=r['VBE (V)'],vbc=r['VB (V)']-r['VC (V)'];
+    close(ib/1000,2.04e-15*(Math.expm1(vbe/.025865)/c.beta+Math.expm1(vbc/.025865)/3.377),1e-9);
+   }
   }
   if(c.lab===4){
    close(r['ID (mA)']*(c.rd+c.rs)/1000+r['VDS (V)'],supply);
@@ -68,24 +71,32 @@ console.log('Electrical checks',points,'operating points,',sum,'numeric identiti
    Q.vmSet(0);Q.vmMode(5);ok(!get().hold,'off VOM');
    if(lab===5){
     for(let k of [1,2])for(let rf of [100,500,1000,2000,3000,4000,5100])for(let [v,f] of [[.01,1],[.1,10000],[.6,1000],[1,60],[1.5,100],[2,500],[3,200],[6,1]]){
-     let a=k===1?-rf/1000:1+rf/1000;const eligible=Math.abs(a*v)<10.5-1e-4;
+     let a=k===1?-rf/1000:1+rf/1000;const mult=k===1?-rf/1050:a,bias=.00198*(k===1?1-mult:a),rl=k===1?rf:rf+1000,ceiling=10.754/(1+24.9/rl);
+     // Sweep the independent low-side load line in 10 µV increments.
+     const floor=(()=>{for(let u=58000;u<300000;u++){
+      const y=u/100000,i=1000*(y-(k===1?.00198:0))/rl;
+      const lo=i<.76?.589+.165*i:i<1.44?.661+.07*i:i<8?.68784+.0515*i:.45824+.0802*i;
+      if(y>=lo)return y
+     }return Infinity})();
+     const eligible=Math.min(10-v/2,(ceiling-bias)/Math.abs(mult)-v/2)-(floor-bias)/Math.abs(mult)-v/2>.0001;
      ok(Q.feasible5({k,r:rf,v,f})===eligible,'custom task range');
      if(!eligible){skipped++;continue}
      Q.setup(k,rf,v,f);const t=get(),g=t.gens[0],note=JSON.stringify({k,rf,v,f,g,reading:t.reading,tasks:t.measured});
      ok(!t.clip,'unexpected clipping '+note);ok(t.measured.slice(0,6).every(Boolean),'unreachable '+note);
      const [[imin,imax],[omin,omax]]=t.reading;
-     near(imax-imin,v);near(omax-omin,Math.abs(a*v));near(imin,g.o-v/2);near(imax,g.o+v/2);
-     near(omax,Math.max(imin*a,imax*a));near(omin,Math.min(imin*a,imax*a));
-     for(const [x,y] of Q.inspect().values)near(a*x,y);
+     const vin=k===1?v*1000/1050:v,dc=k===1?(g.o*1000+.00198*50)/1050:g.o;
+     near(imax-imin,vin);near(omax-omin,Math.abs(a*vin));near(imin,dc-vin/2);near(imax,dc+vin/2);
+     near(omax,mult*g.o+bias+Math.abs(vin*a)/2);near(omin,mult*g.o+bias-Math.abs(vin*a)/2);
+     for(const [x,y] of Q.inspect().values)near(a*x+.00198*(k===1?1-a:a),y);
      valid++
     }
-    Q.setup(1,3000,1,60);Q.generator({o:0});ok(get().clip,'lower clipping');near(get().reading[1][0],0);
-    Q.generator({o:-4});ok(get().clip,'upper clipping');near(get().reading[1][1],10.5);
+    Q.setup(1,3000,1,60);Q.generator({o:0});ok(get().clip,'lower clipping');ok(Math.abs(get().reading[1][0]-.614)<.001,'clipped near ground');
+    Q.generator({o:-4});ok(get().clip,'upper clipping');near(get().reading[1][1],10.754/(1+24.9/3000));ok(Q.values(4).slice(0,2).every(x=>x==='?'),'outside differential limits');
     Q.generator({o:-1});ok(!get().clip,'restore linear region');
     Q.setScope({coupling:['AC','AC','DC','DC'],pos:[0,0,0,0]});
     ok(Q.values(3).every(x=>Math.abs(parseFloat(x))<1e-5),'DC removed '+Q.values(3));
     Q.setScope({coupling:['DC','DC','DC','DC'],pos:[0,0,0,0],v:[.5,.5,1,1]});
-    const m=Q.values(3);near(parseFloat(m[0]),-1);near(parseFloat(m[1]),3)
+    const m=Q.values(3);ok(/mV$/.test(m[0]),'read mV '+m[0]);near(parseFloat(m[0])/1000,-1000/1050,.002);near(parseFloat(m[1]),3000/1050+.00198*(1+3000/1050),.006)
    }
    return {lab,verified:n,linear:valid,tooLarge:skipped}
   },lab);

@@ -1,15 +1,20 @@
+const progressStore=require('../progress');
 // Only the self-practice bench is resumable. A timed attempt never replaces it.
 const benchKey5='ce124.studio.v1.lab5',answers5=['vi','vo','ag'];
 let practice5='',saving5=0,restoring5=false;
-function sameTask5(a,b){return a&&b&&['k','r','v','f'].every(k=>a[k]===b[k])}
-function feasible5(t){
+function sameTask5(a,b){return a&&b&&['k','r','v','f','row'].every(k=>a[k]===b[k])}
+function validGoal5(t){
  if(!t||![1,2].includes(t.k)||!Number.isInteger(t.r)||t.r<100||t.r>5100||
  ![t.v,t.f].every(Number.isFinite)||t.v<.01||t.v>6||t.f<1||t.f>1e4)return false;
- let a=t.r/1000+(t.k===2?1:0);
- return a*t.v<10.5-1e-4;
+ return true;
+}
+function feasible5(t){
+ if(!validGoal5(t))return false;
+ const [min,max]=offsetRange5(t);
+ return max-min>1e-4;
 }
 function validSnapshot5(s){
- if(!s||s.version!==1||!feasible5(s.aim)||!Object.hasOwn(views,s.look)||
+ if(!s||s.version!==1||!(s.aim?.row!=null?validTable5(s.aim):feasible5(s.aim))||!Object.hasOwn(views,s.look)||
  !listOf(s.gens,2,g=>wellFormedSignal(g,false))||!scopeConfig(s.scope)||!probeSet(s.probeReal)||
  ![0,1].includes(s.gi)||![-1,0,1].includes(s.genPort)||!indexOfSize(s.par,8)||
  !listOf(s.pots,2,x=>Number.isInteger(x)&&x>=0&&x<=5000)||
@@ -33,11 +38,11 @@ function snapshot5(){
 }
 function flush5(){
  clearTimeout(saving5);if(!practice5)return;
- try{localStorage.setItem(benchKey5,practice5)}catch{}
+ try{progressStore.setItem(benchKey5,practice5)}catch{}
 }
 function saved5(){
  try{
-  const s=JSON.parse(practice5||localStorage.getItem(benchKey5)||'null');
+  const s=JSON.parse(practice5||progressStore.getItem(benchKey5)||'null');
   if(validSnapshot5(s))return s
  }catch{}
  return null

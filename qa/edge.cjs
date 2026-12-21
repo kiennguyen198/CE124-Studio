@@ -10,10 +10,10 @@ const {start}=require('./start.cjs'),A=require('node:assert/strict');
   const key='ce124.studio.v1.lab'+lab;
   if(params.has('deny')) Object.defineProperty(window,'localStorage',{get(){throw new DOMException('Blocked','SecurityError')}});
   else if(params.has('badjson'))localStorage.setItem(key,'{"bad":[');
-  else if(params.has('bad')){
-   let s=JSON.parse(localStorage.getItem(key)||'{}');
-   if(lab===5){s.pots=[-400,null];s.ends=['T777'];s.vmState=85}
-   else {s.s??={};s.s.ends=['T399'];s.s.scope={pos:[]};s.s.vmIndex=300;s.s.panel='\\\\';s.record??={};s.record['n-0-1']={Lab:lab};s.record.bad={};}
+  else if(params.has('empty'))localStorage.removeItem(key);
+  else if(params.has('bad')&&lab===5){
+   const s=JSON.parse(localStorage.getItem(key)||'{}');
+   s.pots=[-400,null];s.ends=['T777'];s.vmState=85;
    localStorage.setItem(key,JSON.stringify(s))
   }
  });
@@ -27,7 +27,7 @@ const {start}=require('./start.cjs'),A=require('node:assert/strict');
  try{
   await open(1);
   await click('meterMenu');await click('scale-4');await click('close');await click('lead6');await pin(1);await pin(2);
-  await p.fill('#n0','1,2');await p.click('#formRead button[type=submit]');A.match(await val('#curName'),/R2/);
+  await p.fill('#n0','1,4');await p.click('#formRead button[type=submit]');A.match(await val('#curName'),/R2/);
   await click('lead6');await pin(3);await pin(4);await p.fill('#n0','2,18');
   await click('sheet');await p.fill('#userNote','Bàn thử <b> & "R2"');await click('close');
   const before=await get();A.equal(Object.keys(before.record).length,1);A.equal(before.s.draft[0],'2,18');
@@ -38,6 +38,21 @@ const {start}=require('./start.cjs'),A=require('node:assert/strict');
   A.deepEqual(after.s.ends,before.s.ends);A.equal(before.notes,after.notes);
   await p.reload();await ready();A.equal(await p.inputValue('#n0'),'2,18');
   await click('sheet');A.equal(await p.inputValue('#userNote'),before.notes);await click('close');
+  // Exercise actual reload and a file:// navigation with an empty primary store
+  // separately from the corruption test. A fresh local store used to erase R1.
+  const normal=await get();A.deepEqual(normal.record,before.record);A.equal(normal.notes,before.notes);
+  await open(1,'empty');
+  const recovered=await get();A.deepEqual(recovered.record,before.record);A.equal(recovered.notes,before.notes);
+  A.equal(await p.inputValue('#n0'),'2,18');A.deepEqual(recovered.s.ends,before.s.ends);
+  // Damage the actual recovered snapshot, including a bogus row. Seed it
+  // before boot so the test cannot corrupt an unrelated, empty storage area.
+  await p.addInitScript(s=>{
+   const params=new URLSearchParams(location.search);
+   if(params.get('lab')!=='1'||!params.has('bad'))return;
+   s.s.ends=['T399'];s.s.scope={pos:[]};s.s.vmIndex=300;s.s.panel='\\\\';
+   s.record['n-0-1']={Lab:1};s.record.bad={};
+   localStorage.setItem('ce124.studio.v1.lab1',JSON.stringify(s))
+  },recovered);
   await open(1,'bad');const safe=await get();A.deepEqual(safe.record,before.record);A.equal(safe.notes,before.notes);A.ok(!safe.s.ends.some(Boolean));
   console.log('Practice, drafts, notes, recorded rows after exam expiry & corrupted state: OK');
   await open(5);
@@ -48,6 +63,7 @@ const {start}=require('./start.cjs'),A=require('node:assert/strict');
   A.match(await val('#pop'),/Hết 5 phút/);A.equal(await val('#timer'),'00:00');
   await p.click('#shut');await p.click('#exam');await p.click('#again');
   A.equal(await p.getByText('Mở khóa POT1',{exact:true}).isVisible(),true);
+  await open(5,'empty');A.equal(await p.getByText('Mở khóa POT1',{exact:true}).isVisible(),true);
   await open(5,'bad');A.equal(await p.getByText('Mở khóa POT1',{exact:true}).isVisible(),false);
   console.log('Lab 5 expired while modal open, recovered practice POT & handled invalid data: OK');
   for(let lab=1;lab<=5;lab++){

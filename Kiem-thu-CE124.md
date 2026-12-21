@@ -1,83 +1,63 @@
-# CE124 · Kiểm thử Lab 01–05
+# CE124 Studio 2.0 · Kết quả kiểm thử
 
-Bản kiểm tra ngày 21/12/2026 · Cre: Nguyễn Trung Kiên
+[Mở bàn thực hành](https://kiennguyen198.github.io/CE124-Studio/) · [Hướng dẫn](web/HUONG-DAN.txt) · [Đối chiếu số đo trên KIT và LTspice](Doi-chieu-CE124.md)
 
-[Mở web trên máy này](web/index.html) · [Hướng dẫn](web/HUONG-DAN.txt) · [Mã SHA-256](SHA256SUMS.txt)
+## Đánh giá trước khi phát hành
 
-## Bản đang mở từ Desktop
+Bản này phù hợp để luyện chọn chân, đổi thang, đấu nguồn, đọc máy và ghi phiếu. **50/50 ca trên bản thử và 16/16 ca trên bản web đã đạt.** Lab 1–4 có 43 bài, tổng cộng 372 lượt ghi cho mỗi tổ hợp đồng hồ và bàn tập. Lab 5 thử riêng các thăm, bảng đo và mạch mở rộng.
 
-Shortcut **CE124 - Lab 01-05 3D** trỏ tới trang chủ trong thư mục web. Trong phiên Chrome thử ngoại tuyến, từng lab đã mở và tạo được vùng vẽ 3D trên GPU phần cứng. Trình duyệt báo cùng một thiết bị ở cả 5 lab.
+- Khi cắm hai giắc trên mạch CC, H3 chọn nhánh cấp điện. Ở cấu hình ban đầu, VB đạt 7,981 V với J6 (12 V) và 3,346 V với J5 (5 V). Ngắt nhánh dự phòng không đổi VB. ADC của Lab 5 cần đồng thời J5 và J6.
+- Với D2, độ lệch tuyệt đối trung bình của VD ở năm điểm kiểm tra trên KIT 03 giảm từ 590,40 mV xuống 5,60 mV. Mức lệch lớn nhất còn 11,33 mV.
+- **Lưu ý CE2 ở Lab 3.** Vout lệch trung bình 1,109 Vpp so với tám điểm của một báo cáo chưa xác nhận được Vin thực. Khi so với ảnh hiện sóng của nhóm khác có CH1 = 216 mVpp và CH2 = 1,64 Vpp, mô phỏng cho 1,691 hoặc 1,821 Vpp tùy vị trí đặt CH1. Xem [điều kiện đo và nguồn số liệu](Doi-chieu-CE124.md).
 
-**ANGLE (AMD, AMD Radeon(TM) 780M (0x00001900) Direct3D11 vs_5_0 ps_5_0, D3D11)**
+Các ca kiểm thử xác nhận hành vi của phần mềm. Số liệu trên KIT do các nhóm thực hành ghi lại. Khi làm báo cáo, hãy dùng kết quả đo trên chính bo của bạn.
 
-| Lượt thử nối tiếp trên web | Số mẫu | CPU trung bình | CPU cao nhất ghi nhận |
-|---|---:|---:|---:|
-| [Mở đủ năm lab và trở về trang chủ](qa/audit/gpu-portable.log) | 15 | 14% | 23% |
-| [Thao tác và nộp phiếu Lab 1–4](qa/audit/gpu-actions.log) | 19 | 17% | 25% |
-| [Lab 5, thăm 8, lưu và khôi phục kết quả](qa/audit/gpu-desk5.log) | 9 | 17% | 27% |
+## Đi hết các bài
 
-Tải CPU là số đo của cả máy, lấy mẫu cách nhau khoảng một giây. Các số này không cho biết nhiệt độ. Phiên thử dùng hồ sơ Chrome riêng, có thể khác thiết lập tăng tốc đồ họa trong hồ sơ cá nhân.
+| Lab | Lượt mỗi tổ hợp | Tổng lượt ghi thử |
+| --- | ---: | ---: |
+| 1 · Linh kiện | 40 | 160 |
+| 2 · Diode và chỉnh lưu | 144 | 576 |
+| 3 · BJT | 86 | 344 |
+| 4 · FET | 102 | 408 |
+| **Tổng** | **372** | **1488** |
 
-[Trang chủ](qa/audit/release-home.jpg) · [Đo điện trở ở Lab 1](qa/audit/release-lab1.jpg) · [Máy hiện sóng Lab 5](qa/audit/desk5-3-worksheet.jpg)
+Ma trận gồm hai VOM ZOYI và Keysight, mỗi loại thử trên bàn 2D và 3D. Chương trình thao tác qua các điều khiển, thử nhập sai, đọc thiết bị, ghi kết quả và kiểm tra tệp CSV. Khi chạy hàng loạt ở 3D, chế độ kiểm thử cập nhật tọa độ thay cho việc vẽ toàn bộ mỗi khung hình. Các ca trỏ chuột, chạm và kiểm tra giao diện được chạy riêng. Các ca WebGL yêu cầu trình kết xuất phần cứng.
 
-## Bản gửi bạn học
+- **Lab 1** kiểm tra cặp đo trên 37 điểm theo nhóm linh kiện, cả hai chiều que, thang đo, OL và bù dây.
+- **Lab 2** kiểm tra cả ba đại lượng của từng điểm I–V trên D1–D4, lỗi khi thiếu lượt, chiều biến thiên của đặc tuyến và dữ liệu CSV. Với D2, quét thêm 1.001 vị trí từ 100 đến 10.100 Ω tổng. Kiểm tra Vpp sau sụt áp và phép trừ CH1 − CH2 trên cầu.
+- **Lab 3** cắm hai giắc, bật nhánh sai, thử đồng thời hai nguồn và chuyển H khi đang cấp điện. Kiểm tra cơ chế cấp nguồn sau khi mở lại trang, ghép bảng DC và AC theo VCC, đo IE tại từng vị trí POT1 rồi đo sóng.
+- **Lab 4** kiểm tra các cặp VGS–VDS của Q2, ghép VGS, VDS, VRD, ID cho JFET và MOSFET. Phiếu cũ thiếu thông tin vẫn đọc được, nhưng lượt không đủ để ghép sẽ cần đo lại.
+- **Lab 5** hoàn thành 10 thăm khuếch đại ở 2D và 3D. Thử hệ số đầu dò, đo Rf, đổi offset, mất tín hiệu, lưu kết quả và giới hạn thông số tự đặt. Bảng 2 và 4 có 10 dòng, thêm ba trường hợp sát giới hạn hoặc bị xén, kiểm tra lại sau tải trang và xuất CSV.
+- **Ba mạch mở rộng 2D** kiểm tra 256 cấu hình bộ so sánh, 5001 vị trí POT5 của ADC và 8 tổ hợp jumper cầu Wien. Kiểm tra sai mã và nguồn thiếu, hiệu chỉnh, sửa giá trị Bảng 6 đã lưu, khóa POT6 và đo Ω sau khi cách ly.
+- **Lưu phiếu** kiểm tra tải lại, trở về sau khi hết giờ thi và khôi phục từ tab ngoại tuyến khi kho lưu chính trống. Thử riêng dữ liệu thiết bị hỏng, hàng sai định dạng và trình duyệt chặn lưu. Khi cả hai nơi lưu đều không dùng được, hãy xuất CSV trước khi đóng trang.
+- **Hiển thị** kiểm tra 473 trường hợp bố trí KIT, 380 trường hợp 2D và 280 trường hợp 3D ở bản thử, thêm 30 bố cục của mạch mở rộng. Bản phát hành được kiểm lại ở 380 trường hợp bố trí. Đây là các kích thước và trạng thái cửa sổ do trình duyệt mô phỏng.
+- **Mô hình điện** vượt qua 1717 so sánh và điều kiện số học của `qa/realism.cjs`. Số này bao gồm nhiều mẫu trong một chu kỳ. Xem [số cấu hình, phép đo và miền hiệu lực](Doi-chieu-CE124.md).
 
-Giải nén trọn thư mục rồi mở **CE124-Lab01-05/index.html** bằng Chrome. Bản gọn giữ ảnh, bảng đo và các mạch LTspice. Để xem nhanh trên máy thiếu WebGL 2, chọn **Bàn 2D cho cả 5 lab** ở trang đầu.
+## Lab 5 · Kiểm tra riêng hai sơ đồ LTspice đi kèm
 
-| Gói | Dung lượng | Tệp | Video | Nhóm thử sau giải nén |
-|---|---:|---:|---:|---:|
-| [Đầy đủ](CE124-Lab01-05-Day-du.zip) | 360,29 MiB | 82 | 11 | 14/14 |
-| [Không video](CE124-Lab01-05-Khong-video.zip) | 19,73 MiB | 71 | 0 | 11/11 |
+Bảng dùng nguồn áp trực tiếp ở Vin theo sơ đồ .asc. Trên bàn, máy phát có trở kháng ra 50 Ω nên phải đọc lại CH1. Mỗi thăm chạy một lần ở offset gợi ý và một lần ở mốc ±Vin_pp/2. Mỗi lần so 361 điểm dạng sóng với dữ liệu đã lưu. Cột A có dấu theo mạch. Cột cuối giúp nhận ra trường hợp đáy sóng bị giới hạn.
 
-Cả hai gói đã qua kiểm tra CRC và đối chiếu SHA-256 từng tệp sau giải nén. Mỗi tệp trong gói đầy đủ khớp với tệp đang dùng trong thư mục web. Khi Chrome ở chế độ ngoại tuyến, mở được năm lab từ trang chủ, quay lại đúng lab vừa dùng và tải được gói LTspice trùng với tệp gốc. Bản không video đã ẩn các nút phát.
+| Thăm | Hình | Rf (Ω) | Vin (Vpp) | f (Hz) | Offset (V) | Vout (Vpp) | A | Offset biên (V) | Vout tại biên (Vpp) |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 1 | 3000 | 1,0 | 60 | -1,00 | 2,9998 | -2,9998 | -0,50 | 2,3944 |
+| 2 | 2 | 3000 | 1,0 | 60 | 1,00 | 3,9997 | 3,9998 | 0,50 | 3,3945 |
+| 3 | 1 | 2000 | 1,5 | 100 | -1,50 | 2,9996 | -1,9998 | -0,75 | 2,3833 |
+| 4 | 2 | 1000 | 2,0 | 500 | 2,00 | 3,9996 | 1,9998 | 1,00 | 3,3626 |
+| 5 | 1 | 4000 | 0,6 | 1000 | -0,60 | 2,3996 | -3,9993 | -0,30 | 1,8005 |
+| 6 | 2 | 2000 | 1,0 | 200 | 1,00 | 2,9997 | 2,9997 | 0,50 | 2,3832 |
+| 7 | 1 | 500 | 2,0 | 60 | -4,00 | 0,9999 | -0,4999 | -1,00 | 0,3425 |
+| 8 | 2 | 500 | 2,0 | 1000 | 2,00 | 2,9997 | 1,4999 | 1,00 | 2,3421 |
+| 9 | 1 | 1000 | 2,0 | 500 | -2,00 | 1,9996 | -0,9998 | -1,00 | 1,3626 |
+| 10 | 2 | 4000 | 0,8 | 100 | 0,80 | 3,9996 | 4,9996 | 0,40 | 3,4013 |
 
-## Nội dung đã thử
+## Kiểm tra hai gói ngoại tuyến
 
-| Lab | Phạm vi | Kết quả |
-|---|---|---:|
-| 1 | Điện trở, POT, tụ, diode, BJT và MOSFET. Kiểm tra tâm 37 chân theo nhóm, chiều que và thang đo. | 40/40 lượt |
-| 2 | Đặc tuyến diode, chỉnh lưu bán kỳ và toàn kỳ, nối mass, phép trừ hai kênh. | 45/45 lượt |
-| 3 | CE1, CE2, CC, phân cực, đo dòng, độ lợi AC và hai mẫu thi CE. | 70/70 lượt |
-| 4 | JFET và MOSFET, khảo sát điện áp, điểm làm việc và dạng sóng. | 43/43 lượt |
-| 5 | Hai mạch op-amp, POT và Rf, máy phát, thử CH1, đo Pk-Pk, chấm độ lợi có dấu. | 10/10 thăm trên cả hai bàn |
+[Tải bản 2.0](https://github.com/kiennguyen198/CE124-Studio/releases/tag/v2.0.0) · [Mã kiểm tra SHA-256](SHA256SUMS.txt)
 
-- **Phiếu đo.** Mỗi lượt trong 198 lượt của Lab 1–4 được nộp và kiểm tra CSV trên bàn 2D và 3D, lần lượt với ZOYI VC17B+ và Keysight U1233A. Có 24 câu tự kiểm tra, đã thử trả lời đúng, sửa đáp án và xem lời giải.
-- **Thiết bị.** Đã kiểm tra các cặp que, đảo chiều khi đo Ω, chọn sai thang, cắm nhầm chân, khóa POT sau khi nhấc que và mở lại. Thử HiZ, dấu offset, hệ số que và Probe từng kênh, Auto Set, Measure và STOP. Thử sai rồi sửa số liệu, tải lại bài, hết giờ lúc hộp thoại đang mở, chuyển sang bàn mẫu rồi quay lại, trình duyệt chặn lưu và dữ liệu hỏng.
-- **Giao diện.** 451 lượt cho 41 bài Lab 1–4, 380 lượt cho trang chủ và các màn hình 2D, 280 lượt cho Lab 5 ở chế độ 3D. Đã kiểm tra nút bị che, tràn ngang, cắt chữ và chiều cao vùng vẽ ở dải rộng 320–1.920 px. Thử thêm đổi hướng, chạm, phím và điều khiển nguồn của máy hiện sóng.
-- **Tư liệu.** Kiểm tra 48 lượt xem ảnh ở Lab 1–4 và 8 mục đối chiếu ảnh ở Lab 5. Đã mở 11 video bằng Chrome, thử các mốc phát Lab 3–4 và giải mã toàn bộ hình, tiếng bằng FFmpeg. Tổng cộng 45.156 khung hình trong khoảng 35 phút 53 giây.
+| Gói | Dung lượng | Số tệp | Trình duyệt thử sau giải nén |
+| --- | ---: | ---: | --- |
+| Đầy đủ, 11 video | 361,31 MiB | 86 | Microsoft Edge |
+| Không video | 20,76 MiB | 75 | Google Chrome |
 
-### Thử trên bản giải nén
-
-- Đã chọn lần lượt 10 thăm trên bản đầy đủ bằng cách cố định lượt bốc trong phiên kiểm thử. Tất cả thao tác còn lại đi qua các nút và ô nhập của web. Đã thử điền sai dấu offset và chỉnh lệch hệ số Probe trước khi sửa lại. Mỗi thăm đều hoàn thành đủ 7 bước.
-- [Thăm 1](qa/audit/exam-1.jpg) đo giữa R1 và P1 được 2,900 kΩ. [Thăm 8](qa/audit/exam-8.jpg) đo giữa P2 và T11 được 400 Ω. Nếu đo cả Rf thì kết quả phải gồm thêm điện trở 100 Ω.
-- Trong lần đầu chạy chuỗi thao tác 3D, công cụ thử dừng khi quay về trang chủ. Đã bổ sung bước đợi trang tải xong, kiểm tra riêng qua logo và nút Back rồi chạy lại chuỗi thao tác. Cả 13 lượt quay lại đều khớp lab, 5 lượt mở lại POT giữ nguyên số đã đặt. Nhật ký đầu tiên và kết quả kiểm tra lại được lưu riêng.
-- [Mở cả 5 lab trong Edge](qa/audit/edge/portable.log) cũng dùng GPU. Đã kiểm tra thêm chế độ ngoại tuyến, ảnh, video, VOM, máy hiện sóng, thao tác chạm, nộp phiếu và chuyển sang 2D khi WebGL bị tắt.
-
-## Đối chiếu LTspice ở Lab 5
-
-Đã lấy hai sơ đồ từ [gói LM358](web/resources/CE124-Lab5-LM358.zip), chạy LTspice cho từng thăm với hai giá trị offset và so với dữ liệu trên web. Cột A lấy dấu theo loại mạch. Giá trị Vout là điện áp đỉnh–đỉnh. “Chạm đáy” là trường hợp lý thuyết cho Vout nhỏ nhất bằng 0 V. Đây là số liệu mô phỏng.
-
-| Thăm | Hình | Rf (Ω) | Vin (Vpp) | Hz | Offset (V) | Vout (Vpp) | A | Offset chạm đáy (V) | Vout khi chạm đáy (Vpp) |
-|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 1 | 1 | 3000 | 1 | 60 | -1 | 2,9998 | -2,9998 | -0,5 | 2,3944 |
-| 2 | 2 | 3000 | 1 | 60 | 1 | 3,9997 | 3,9998 | 0,5 | 3,3945 |
-| 3 | 1 | 2000 | 1,5 | 100 | -1,5 | 2,9996 | -1,9998 | -0,75 | 2,3833 |
-| 4 | 2 | 1000 | 2 | 500 | 2 | 3,9996 | 1,9998 | 1,0 | 3,3626 |
-| 5 | 1 | 4000 | 0,6 | 1000 | -0,6 | 2,3996 | -3,9993 | -0,3 | 1,8005 |
-| 6 | 2 | 2000 | 1 | 200 | 1 | 2,9997 | 2,9997 | 0,5 | 2,3832 |
-| 7 | 1 | 500 | 2 | 60 | -4 | 0,9999 | -0,4999 | -1,0 | 0,3425 |
-| 8 | 2 | 500 | 2 | 1000 | 2 | 2,9997 | 1,4999 | 1,0 | 2,3421 |
-| 9 | 1 | 1000 | 2 | 500 | -2 | 1,9996 | -0,9998 | -1,0 | 1,3626 |
-| 10 | 2 | 4000 | 0,8 | 100 | 0,8 | 3,9996 | 4,9996 | 0,4 | 3,4013 |
-
-Trong **Thử offset**, đường xanh dùng mô hình giới hạn 0–10,5 V của web. Chấm tím là kết quả chạy sẵn bằng LTspice ở hai mức so sánh của mỗi thăm. Mô hình LM358 có thể xén đáy sớm hơn. Tệp .asc cần LTspice để thay thông số và mô phỏng lại.
-
-## Giới hạn kiểm thử
-
-Các lượt ban đầu trên Windows dùng SwiftShader để vẽ bằng CPU. Sau khi chuyển bộ thử sang GPU, đã xác minh lại trực tiếp vùng vẽ của từng lab, chạy từng lượt riêng và kiểm tra các luồng chính trên bản phát hành. Cảm ứng được giả lập trong trình duyệt. Một phần kiểm tra hàng loạt gọi trực tiếp các hàm xử lý của bàn thử để giảm thời gian dựng hình. Các lượt bấm, kéo, chạm, nộp bài và mở hai gói đã giải nén kiểm tra thêm luồng sử dụng thực tế. Chưa đối chiếu trên KIT thật, điện thoại vật lý hoặc mọi trình duyệt. Số đọc trên web chỉ dùng để luyện tập.
-
-## Dữ liệu đối chiếu
-
-[Nhật ký kiểm thử chính](qa/audit/qa/results.json) · [Lần đầu giải nén](qa/audit/full/results-first.json) · [Kiểm tra lại](qa/audit/full/partial.json) · [10 thăm](qa/audit/full/attempts.log) · [Bản đầy đủ](qa/audit/full/verified.json) · [Bản gọn](qa/audit/lite/verified.json) · [Edge](qa/audit/edge/verified.json) · [LTspice](qa/audit/lt-run/results.json) · [Giải mã video](qa/audit/full-streams.json)
-
-Khi trình duyệt chuyển việc mở ZIP sang trình tải xuống, nhật ký có thể ghi yêu cầu điều hướng tệp bị hủy. Bài kiểm tra đọc trực tiếp tệp LTspice đã tải, đối chiếu từng byte với tệp gốc. Các nhật ký thuộc thư mục phát triển, nằm ngoài gói gửi bạn học. Nếu chia sẻ công khai, cần kiểm tra quyền sử dụng ảnh và video lớp.
+Đã đối chiếu nội dung gói với bản web, ngắt mạng, mở lần lượt năm lab từ trang chủ và thử tải bộ sơ đồ LTspice cục bộ. Bản web đã đọc được 48 ảnh và thông tin của 11 video. Hai bản ZIP được thử theo các thao tác chính, chưa lặp toàn bộ ma trận trên từng gói hoặc phát hết từng video.

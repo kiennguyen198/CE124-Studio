@@ -2,20 +2,26 @@ const fs=require('fs'),path=require('path'),esbuild=require('esbuild');
 const read=f=>fs.readFileSync(f,'utf8').replace(/^\ufeff/,'');
 const out=process.argv.includes('--preview')?'qa/work/':'web/';
 fs.mkdirSync(out+'js',{recursive:true});
-if(out!=='web/')for(const n of ['assets','resources'])if(!fs.existsSync(out+n))fs.cpSync('web/'+n,out+n,{recursive:true});
+if(out!=='web/')for(const n of ['assets','resources'])fs.cpSync('web/'+n,out+n,{recursive:true});
 const write=(f,s)=>fs.writeFileSync(out+f,s);
 const userTest=process.argv.includes('--test');
 write('js/config.js','window.withVideos=true;\n');
 write('ban.html',read('src/ban.html'));write('assets/studio.css',read('src/studio.css'));
 for(const flat of [false,true]){
- let list=['catalog','model','device-common','devices','equipment','practice','exam','board','artwork','plates',...(flat?['screens','plate-flat','flat']:['world','machines','vom','cables','parts','three-kit']),'ui','prep','references','sheet','menus','main'];
+ let list=['catalog','ce2-grid','model','device-common','devices','equipment','practice','exam','board','artwork','plates',...(flat?['screens','plate-flat','flat']:['world','machines','vom','cables','parts','three-kit']),'ui','prep','references','bjt-report','sheet','menus','main'];
  let source=list.map(f=>'// '+f+'\n'+read('src/'+f+'.js')).join('\n');
  if(userTest&&fs.existsSync('qa/probe.js'))source+='\n'+read('qa/probe.js')+'\n'+read('qa/walk.js');
  esbuild.buildSync({stdin:{contents:source,loader:'js',sourcefile:flat?'flat-source.js':'bench-source.js',resolveDir:path.resolve('src')},bundle:true,platform:'browser',format:'iife',target:'es2020',minify:!userTest,legalComments:'none',outfile:out+'js/'+(flat?'flat':'bench')+'.js'});
 }
+write('lab5-extra.html',read('src/lab5/extra.html'));
+write('assets/extra.css',read('src/lab5/extra.css'));
+esbuild.buildSync({entryPoints:['src/lab5/extra.js'],bundle:true,platform:'browser',format:'iife',target:'es2020',minify:!userTest,legalComments:'none',outfile:out+'js/extra.js'});
 // Images and original HTML are immutable. Rebuild Lab 5 from its matching source.
 let old=read('engine/Lab5-original.html');
-const files5=['base','world','machines','kit','cables','work','inputs','spice','spice-edge','compare','guide','session','quick','pads','flat','control'];
+// Reuse the board photo embedded in the original gallery, no external requests.
+const gallery=JSON.parse(old.match(/<script [^>]*id="photoSet"[^>]*>(.*?)<\/script>/s)[1]);
+write('assets/kit5.jpg',Buffer.from(gallery[2].split(',')[1],'base64'));
+const files5=['base','world','machines','kit','cables','amplifier','work','inputs','spice','spice-edge','compare','guide','session','table','quick','pads','flat','control'];
 const code5='const kitImage5="data:image/jpeg;base64,'+fs.readFileSync('src/lab5/plate5.jpg').toString('base64')+'";'+read('src/device-common.js')+'\n'+files5.map(f=>read('src/lab5/'+f+'.js')).join('\n')+
   (userTest?'\n'+read('qa/probe5.js'):'');
 const app5=esbuild.buildSync({stdin:{contents:code5,loader:'js',resolveDir:path.resolve('src/lab5')},bundle:true,platform:'browser',format:'iife',target:'es2020',minify:true,legalComments:'none',write:false}).outputFiles[0].text;
@@ -30,6 +36,7 @@ old=old.replace('<div class="form"><label>Vin · Vpp','<div id="answer5" hidden>
 if(!old.includes('id="answer5"')||!old.includes('id="issue5"'))throw Error('Lab 5 form changed');
 old=old.replace('</body>',`<script>try{localStorage.setItem('ce124.studio.v1.last','5')}catch{}</script></body>`);
 write('lab5.html',old);write('THREE-LICENSE.txt',read('node_modules/three/LICENSE'));
-if(fs.existsSync('src/index.html'))write('index.html',read('src/index.html'));
+const homeStore=esbuild.buildSync({entryPoints:['src/progress.js'],bundle:true,format:'iife',globalName:'progressStore',target:'es2020',minify:true,write:false}).outputFiles[0].text;
+write('index.html',read('src/index.html').replace('<!-- progress-store -->',()=>'<script>'+homeStore+'</script>'));
 fs.copyFileSync('src/HUONG-DAN.txt',out+'HUONG-DAN.txt');
 console.log('Built '+(userTest?'QA':'release'));

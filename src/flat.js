@@ -3,7 +3,7 @@ let kitImg,screenMenu,vmIndex=0,vmTone=0,vmGlow=false,look='amp',scale=1,transfo
 function useVm(i,build=false){
  if(!build&&anyMeter())return say('Nhấc que khỏi KIT trước khi đổi đồng hồ.');
  if(!build&&i===vmIndex)return;
- vmIndex=i;if(!build){vmPorts=[false,false];active=-1;vmState=0;vmTone=0;redJack=3;hold=null;render()}
+ vmIndex=i;if(!build){vmPorts=[false,false];active=-1;vmState=0;vmTone=0;vmRel=false;redJack=3;hold=null;render()}
 }
 function spinVm(d){chooseMeter(cycle(vmIndex?[0,1,2,4,11,5,6,8]:[0,1,2,3,4,5,6,7,8],vmState,d))}
 function view(id){look=id;scale=1;paint();updateUI()}
@@ -42,7 +42,7 @@ function paint(){
   print(c,m?(vmIndex?'Keysight U1233A':'ZOYI VC17B+'):'CE124 · POWER',w/2,h/2-hh*.33,16,'#f5fcff');
   rr(c,w/2-ww*.43,h/2-hh*.19,ww*.86,hh*.4,5,'#cbdac5');
   print(c,m?displayVm():powerOn?sys.v+' V':'OFF',w/2,h/2,Math.min(44,ww*.102),'#172921');
-  print(c,m?modeTitle():plugged?'J'+plugged:'Chưa nối giắc',w/2,h/2+hh*.33,16,'#7de8c6');
+  print(c,m?modeTitle():socketList()||'Chưa nối giắc',w/2,h/2+hh*.33,16,'#7de8c6');
  }
  marks();
 }

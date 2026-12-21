@@ -2,7 +2,7 @@
 const {start}=require('./start.cjs'),A=require('node:assert/strict');
 (async()=>{
  const {page:p,go,click,val,browser,errors,shot}=await start(1296,705);
- const answers=[['100','4,7','6.8',0,'0,273','33,94'],['3.286','12','5,3','4,6','100',1],['20','0.68','1.51',1,'−30',2],['5,7','0,86','3.835','3,8','2,925',2]];
+ const answers=[['100','4,7','6.8',0,'0,273','33,94'],['3.286','12','5,3','4,6','100',1],['20','0.68','1.51',1,'−30',2],['5,7','0,86','3.835','3,8','2,805',2]];
  async function solve(x){
   if(typeof x==='number')await click('pick-'+x);
   else {await p.fill('#trialValue',x);await p.locator('#trialValue').press('Enter')}

@@ -164,7 +164,7 @@ function plate3({word,line,trace,ink,dot2,tag,frame,ground,transistor,part,sm,ax
  part('to92',824,424,0,90,'C1815');word('Q2',783,423,15);
  word('C',772,394,13);word('E',772,457,13);word('B',708,401,13);
  // CC, rotated as on the lower left of the physical KIT
- tag('J6',1,-46,13,'J6 · 12V');tag('J5',0,-45,13,'J5 · 5V');tag('H3',0,-42,14);
+ tag('J6',1,-46,13,'J6 · 12V');tag('J5',0,-45,13,'J5 · 5V');tag('H3',0,-42,14);word('5V',29,806,11,0,accent);word('12V',30,839,11,0,accent);
  word('VCC',125,792,13,0,accent);
  line(97,821,97,712,154,712);line(125,661,125,684,143,695,143,712);line(185,661,185,684,168,695,168,712);
  line(155,712,193,712,193,683);transistor(245,715,false,1,-90);

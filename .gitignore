@@ -5,6 +5,9 @@ research/
 !web/*.zip
 qa/*
 !qa/*.cjs
+!qa/reference-bjt.json
+!qa/reference-rect.json
+!qa/reference-amp.json
 !qa/*.py
 !qa/*.js
 !qa/*.mjs
