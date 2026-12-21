@@ -1,0 +1,23 @@
+[
+  {
+    "case": "return",
+    "seconds": 23.9,
+    "ok": true,
+    "code": 0,
+    "log": "qa\\audit\\full\\return.log"
+  },
+  {
+    "case": "return:3",
+    "seconds": 52.7,
+    "ok": true,
+    "code": 0,
+    "log": "qa\\audit\\full\\return_3.log"
+  },
+  {
+    "case": "actions:3",
+    "seconds": 160,
+    "ok": true,
+    "code": 0,
+    "log": "qa\\audit\\full\\actions_3.log"
+  }
+]

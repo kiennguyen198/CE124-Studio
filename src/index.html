@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1621">
+<title>CE124 · Phòng thực hành điện tử</title>
+<link rel="icon" href="assets/icon.svg">
+<link rel="stylesheet" href="assets/studio.css">
+<style>
+body{min-height:100vh;background:radial-gradient(65% 50% at 20% 0,#142e3a77,transparent),#0a151f}
+main,.top,.end{width:min(93%,1530px);margin:auto}
+.top{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:17px 0}
+.top nav{display:flex;align-items:center;gap:23px;font-size:14px;font-weight:600}
+nav a{display:flex;gap:7px;align-items:center;color:var(--fg)}
+svg{width:19px;height:19px;vertical-align:middle;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.opening{position:relative;overflow:hidden;border:1px solid #355161;isolation:isolate;border-radius:20px;background:#102634;display:flex;align-items:center;min-height:clamp(245px,21vw,337px)}
+.opening>img{position:absolute;z-index:-3;width:62%;height:100%;top:0;right:0;object-fit:cover;object-position:50% 55%}
+.opening:after,.opening:before{position:absolute;content:"";inset:0;z-index:-2;background:linear-gradient(90deg,#102634 0%,#102634 38%,#102634e0 43%,transparent 62%)}
+.opening:after{z-index:-1;background-size:30px 30px;background-image:linear-gradient(to right,#88ffe316 1px,transparent 1px),linear-gradient(to bottom,#88ffe316 1px,transparent 1px);mask-image:linear-gradient(90deg,#0005,black 29%,transparent 51%)}
+.hero{padding:clamp(21px,2.3vw,44px) 3.25%;max-width:55%}
+.hero .eyebrow{display:flex;align-items:center;gap:8px;letter-spacing:.18em;font-size:12px}
+.hero h1{font-size:clamp(30px,3.14vw,50px);letter-spacing:-.04em;line-height:1.15;margin:9px 0 12px;font-weight:740}
+.hero p{max-width:min(90%,502px);color:#cedde4;font-size:clamp(15px,1.12vw,18px);line-height:1.55}
+.hero .btn{display:inline-flex;align-items:center;gap:18px;font-size:15px;margin-top:22px;padding:.68em 1.14em}
+.hero .btn:hover{text-decoration:none}
+#headRow{display:flex;gap:14px;justify-content:space-between;align-items:center;margin:clamp(20px,2.1vw,35px) 0 14px}
+#headRow h2{font-size:clamp(20px,1.6vw,26px);letter-spacing:-.03em}
+#headRow .lite{display:flex;align-items:center;gap:8px;color:var(--soft);font-size:14px;cursor:pointer}
+.lite input{accent-color:var(--mint);width:16px;height:16px}
+.cards{display:grid;grid-template-columns:repeat(5,1fr);gap:clamp(11px,1.15vw,20px)}
+.cards a{--accent:#7de8c6;position:relative;display:flex;flex-direction:column;overflow:hidden;background:#132330;border:1px solid #304656;border-radius:15px;transition:transform .17s,border-color .17s;color:inherit}
+.cards a:nth-child(2){--accent:#ffcc74}
+.cards a:nth-child(3){--accent:#79caff}
+.cards a:nth-child(4){--accent:#c3adff}
+.cards a:nth-child(5){--accent:#ff9c7a}
+.cards a:hover{border-color:var(--accent);transform:translateY(-3px);text-decoration:none}
+.cards img{width:100%;aspect-ratio:2.03;object-fit:cover;background:#b7c0c3;border-bottom:1px solid #314655}
+.cardtext{display:flex;flex-direction:column;padding:14px 6.6% 16px;flex:1}
+.cardtext>span{display:flex;align-items:center;justify-content:space-between;color:var(--accent)}
+.cardtext b{font-size:12px;line-height:1.5;letter-spacing:.12em}
+.cardtext h3{font-size:clamp(16px,1.31vw,22px);letter-spacing:-.03em;line-height:1.24;margin:5px 0 8px}
+.cardtext p{color:#b5c8d3;font-size:clamp(13px,1.02vw,16px);line-height:1.5;max-width:34ch}
+.cardtext em{margin-top:auto;color:#cce0ea;font-style:normal;font-weight:600;font-size:12.5px;padding-top:14px;display:flex;align-items:center;gap:6px}
+.cardtext em svg{width:15px;height:15px;color:var(--accent)}
+.end{border-top:1px solid #243845;color:#a1b8c6;margin-top:26px;display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;padding:16px 0 26px;font-size:13px}
+.end button{border:none;background:none;color:#b6d3df;padding:0;font-size:13px;font-weight:500}.end button:hover{text-decoration:underline}
+.end a{color:#b6d3df;display:none}
+.dialogText{padding:21px;line-height:1.6}
+.dialogText h3{margin:13px 0 6px;font-size:16px;color:var(--mint)}.dialogText h3:first-child{margin-top:0}
+.dialogText p{margin-bottom:7px;color:#d3e2e9}
+#info{max-width:min(620px,96vw);border:1px solid #405e70;background:#132633;color:var(--fg);padding:0;border-radius:16px;max-height:90dvh}#info::backdrop{background:#03111fb3;backdrop-filter:blur(3px)}
+@media(min-width:1550px){.top{padding:21px 0}.cardtext{padding-block:19px}}
+@media(max-height:785px) and (min-width:1151px){.top{padding-block:12px}.opening{min-height:220px}.hero{padding-block:19px}.hero h1{font-size:39px}.hero .btn{margin-top:17px}#headRow{margin:18px 0 12px}.cardtext{padding-block:12px}.cardtext em{padding-top:12px}.end{margin-top:16px;padding-block:13px}}
+@media(max-width:1150px){.cards{grid-template-columns:repeat(3,1fr)}.cardtext h3{font-size:19px}.cardtext p{font-size:15px}.hero{max-width:60%}.opening>img{width:55%}.opening:after,.opening:before{background:linear-gradient(90deg,#102634 45%,transparent 67%)}}
+@media(max-width:850px){.cards{grid-template-columns:repeat(2,1fr)}.hero h1{font-size:28px}.hero p{font-size:14px}.top nav{gap:10px}.top .logo img{display:block}.top .logo small{display:block;font-size:11px}.top .logo strong{font-size:16px}}
+@media(max-width:680px){.top nav a{display:none}.end a{display:block}.end{row-gap:9px}.opening{align-items:end;min-height:0}.opening>img{width:100%;height:100%;object-position:60% 45%}.opening:before{background:linear-gradient(0deg,#102330 0%,#102330f5 24%,#102330ca 46%,transparent 89%)}.opening:after{display:none}.hero{max-width:none;width:100%;padding:105px 18px 18px}.hero h1{font-size:clamp(24px,6.3vw,32px);margin:6px 0}.hero p{max-width:100%;font-size:14px}.hero .eyebrow{font-size:10px}.hero .btn{margin-top:15px;padding:.52em .85em;font-size:14px}.top{padding-block:13px}.top nav{font-size:13px}.top button{padding:.48em .64em}.cards{gap:12px}.cardtext h3{font-size:17px}.cardtext p{font-size:13px}.cardtext{padding:11px 13px 14px}.cardtext b{font-size:11px}.cardtext em{font-size:11.5px}.cardtext>span svg{width:16px;height:16px}#headRow .lite{font-size:12px}#headRow h2{font-size:19px}}
+@media(max-width:510px){.cards{grid-template-columns:1fr}.cards a{flex-direction:row;border-radius:12px}.cards img{width:34%;aspect-ratio:auto;object-fit:cover;border:0;min-height:126px}.cards a:nth-child(2) img{object-position:22% 50%}.cardtext em{padding-top:8px}.cardtext h3{margin:1px 0 5px}.top .logo{gap:6px}.top .logo strong{font-size:14px}.top .logo img{width:32px;height:32px}}
+@media(prefers-reduced-motion:reduce){.cards a:hover{transform:none}}
+</style>
+</head>
+<body>
+<header class="top">
+ <a href="index.html" class="logo"><img src="assets/icon.svg" alt=""><span><strong>CE124 <i>/</i> LAB 3D</strong><small>Cre: Nguyễn Trung Kiên</small></span></a>
+ <nav aria-label="Tài liệu"><a href="resources/CE124-Lab5-LM358.zip" download><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>LTspice Lab 5</a><button id="how">Cách dùng</button></nav>
+</header>
+<main>
+ <section class="opening" aria-label="Bàn thực hành">
+  <img src="assets/desk0.jpg" alt="Bàn 3D với VOM, bo nguồn, KIT 0019, máy phát và máy hiện sóng">
+  <div class="hero">
+   <span class="eyebrow"><svg viewBox="0 0 24 24"><path d="M1 12h4c2 0 2-9 4-9s3 18 6 18 2-9 5-9h3"/></svg>KIT 0019 · CE124</span>
+   <h1>Bàn thực hành điện tử</h1>
+   <p>Tự cắm dây, chỉnh máy và ghi kết quả lên phiếu đo. Xem cách lắp mẫu hoặc thử sức với bài thi 5 phút.</p>
+   <a class="btn primary" id="resume" href="ban.html?lab=1"><span>Bắt đầu Lab 01</span><svg viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+  </div>
+ </section>
+ <div id="headRow"><h2>Chọn bài thực hành</h2><label class="lite" title="Bàn nhẹ cho cả 5 lab, dùng được khi máy thiếu WebGL."><input id="lite" type="checkbox">Bàn 2D cho cả 5 lab</label></div>
+ <section class="cards" id="labs" aria-label="Danh sách các lab"></section>
+ <noscript>Bật JavaScript để mở các bài thực hành.</noscript>
+</main>
+<div class="end"><span>Số liệu mô phỏng dùng để luyện tập. Phiếu đo được lưu trên thiết bị này.</span><a href="resources/CE124-Lab5-LM358.zip" download>Tải LTspice cho Lab 5</a><button id="about">Tài liệu và giới hạn mô phỏng</button></div>
+<dialog id="info"><div class="modalTop"><h2 id="title"></h2><button id="cancel">Đóng ×</button></div><section class="dialogText" id="details"></section></dialog>
+<script>
+'use strict';
+const by=id=>document.getElementById(id);
+const withVideos=true;
+const labs=[
+ ['Linh kiện điện tử','Đo điện trở, biến trở và tụ. Thử diode, BJT và MOSFET.','Thang đo VOM'],
+ ['Diode và chỉnh lưu','Quét đặc tuyến I–V và đo sóng chỉnh lưu bán kỳ, toàn kỳ.','Đặc tuyến và dạng sóng'],
+ ['Khuếch đại BJT','Khảo sát CE1, CE2 và CC. Đo phân cực và độ lợi AC.','Mạch E chung, C chung'],
+ ['JFET và MOSFET','Quét điện áp cổng và so sánh sóng ra tại năm điểm A–E.','Đường tải và điểm Q'],
+ ['Op-amp','Chỉnh Rf, chọn offset và đo độ lợi mạch đảo, không đảo.','Hai mạch LM358']
+];
+const get=key=>{try{return localStorage.getItem('ce124.studio.v1.'+key)}catch{return null}};
+const save=(k,v)=>{try{localStorage.setItem('ce124.studio.v1.'+k,v)}catch{}};
+const arrow='<svg viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg>';
+const film='<svg viewBox="0 0 24 24"><rect x="2" y="4.5" width="20" height="15" rx="3"/><path d="m10 9 5 3-5 3z"/></svg>';
+const pulse='<svg viewBox="0 0 24 24"><path d="M1 12h4l3-8 5 16 3-11 2 3h5"/></svg>';
+function link(n){return n===5?'lab5.html'+(by('lite').checked?'?flat=1':''):'ban.html?lab='+n+(by('lite').checked?'&flat=1':'')}
+function paint(){
+ const last=Number(get('last')),can=last>=1&&last<=5;
+ by('resume').firstElementChild.textContent=can?'Mở lại Lab 0'+last:'Bắt đầu Lab 01';
+ by('resume').href=link(can?last:1);
+ by('labs').innerHTML=labs.map(([name,info,note],i)=>{
+  let n=i+1,rows=0;
+  try{rows=Object.keys(JSON.parse(get('lab'+n))?.record||{}).length}catch{}
+  let clip=withVideos&&i>1?(i===2?'2 video lớp':i===3?'1 video lớp':'8 video lớp'):'';
+  return '<a href="'+link(n)+'"><img alt="" src="assets/desk'+n+'.jpg"><div class="cardtext"><span><b>LAB 0'+n+'</b>'+arrow+'</span><h3>'+name+'</h3><p>'+info+'</p><em>'+(clip?film+clip:pulse+note)+(rows?' · Đã ghi '+rows:'')+'</em></div></a>';
+ }).join('');
+}
+by('lite').checked=get('lite')==='1';
+by('lite').onchange=()=>{save('lite',by('lite').checked?1:0);paint()};
+window.addEventListener('pageshow',paint);
+paint();
+function info(title,text){by('title').textContent=title;by('details').innerHTML=text;by('info').showModal();by('info').scrollTop=0}
+by('how').onclick=()=>info('Bắt đầu một phép đo',
+ '<h3>1. Chọn mạch</h3><p>Mở một lab, chọn mạch và phép đo ở hàng trên. Ở Lab 1, chọn nhóm linh kiện ở góc trái để hiện các chân đo tương ứng. Nếu chưa quen, hãy bấm <b>Xem mẫu</b> để quan sát cách nối dây. Bấm <b>Về tự luyện</b> để tiếp tục trên bàn của bạn.</p>'+
+ '<h3>2. Dùng thiết bị</h3><p>Chọn đầu dây ở thanh dưới, rồi bấm tên chân trên KIT. Ở Lab 1–4, mỗi mục trong Hướng dẫn đều bấm được. Nút <b>Ảnh thật</b> đặt ảnh KIT cạnh mô phỏng. Nếu dây che linh kiện, bấm <b>Ẩn dây đo</b> hoặc dùng <b>Chọn chân</b> để nối dây. Dùng dấu ? để xem cách chỉnh máy. Mục Ôn nhanh có 6 câu tự kiểm tra ở mỗi lab mới.</p>'+
+ '<h3>3. Ghi phiếu</h3><p>Khi các mục đã xanh, nhập số theo đúng đơn vị. Mở <b>Phiếu đo</b> để xem kết quả. Thi thử giới hạn 5 phút cho một lượt tự chọn. Lab 3 có thêm hai mẫu thăm CE theo đề cũ với tùy chọn 5 hoặc 7 phút. Có thể chọn lại lab bằng logo CE124 ở góc trên trái.</p>'+
+ '<h3>Nếu máy chạy chậm</h3><p>Giải nén toàn bộ thư mục và mở index.html bằng Chrome hoặc Edge. Chọn bàn 2D để chạy nhẹ hơn. Cả 5 lab tự chuyển sang 2D khi thiếu WebGL. Nên dùng máy tính và chuột.</p>');
+by('about').onclick=()=>info('Tài liệu và giới hạn',
+ '<h3>Học liệu CE124</h3><p>Mô phỏng dựa trên hướng dẫn thực hành, sơ đồ KIT 0019, ảnh thiết bị và báo cáo lab. Mở mục Tư liệu trong từng lab để xem ảnh gốc và sơ đồ.'+(withVideos?' Có 2 video lớp ở Lab 3, 1 video ở Lab 4 và 8 đoạn ở Lab 5.':' Bản gọn không kèm video.')+'</p>'+
+ '<h3>Số liệu</h3><p>Web dùng mô hình gần đúng, linh kiện mẫu và thiết bị ảo. Các giá trị có thể khác linh kiện trên bàn thật. Hãy ghi riêng số đo thực hành, kết quả LTspice và kết quả luyện tập.</p>'+
+ '<p>Lab 1–4 có thể xuất số liệu mô phỏng ra CSV. Trình duyệt có thể xóa dữ liệu cục bộ khi dùng chế độ riêng tư, đổi thư mục hoặc xóa dữ liệu trang.</p>'+
+ '<h3>Bản ôn tập cá nhân</h3><p>Nguyễn Trung Kiên · CE124. Cần được phép trước khi chia sẻ công khai ảnh, video lớp hoặc báo cáo. Bản web sử dụng <a href="THREE-LICENSE.txt" target="_blank" rel="noopener">Three.js</a>.</p>');
+by('cancel').onclick=()=>by('info').close();
+</script>
+</body>
+</html>

@@ -1,0 +1,105 @@
+{
+  "first_attempts": 11,
+  "first_failures": [
+    "actions:3"
+  ],
+  "passed": 14,
+  "checks": [
+    {
+      "case": "portable",
+      "seconds": 39.6,
+      "ok": true,
+      "code": 0,
+      "log": "qa\\audit\\full\\portable.log"
+    },
+    {
+      "case": "media",
+      "seconds": 49.1,
+      "ok": true,
+      "code": 0,
+      "log": "qa\\audit\\full\\media.log"
+    },
+    {
+      "case": "offsets",
+      "seconds": 13.2,
+      "ok": true,
+      "code": 0,
+      "log": "qa\\audit\\full\\offsets.log"
+    },
+    {
+      "case": "touch",
+      "seconds": 14.1,
+      "ok": true,
+      "code": 0,
+      "log": "qa\\audit\\full\\touch.log"
+    },
+    {
+      "case": "dialog",
+      "seconds": 7.9,
+      "ok": true,
+      "code": 0,
+      "log": "qa\\audit\\full\\dialog.log"
+    },
+    {
+      "case": "edge",
+      "seconds": 30.4,
+      "ok": true,
+      "code": 0,
+      "log": "qa\\audit\\full\\edge.log"
+    },
+    {
+      "case": "actions",
+      "seconds": 34.7,
+      "ok": true,
+      "code": 0,
+      "log": "qa\\audit\\full\\actions.log"
+    },
+    {
+      "case": "actions:3",
+      "seconds": 160,
+      "ok": true,
+      "code": 0,
+      "log": "qa\\audit\\full\\actions_3.log"
+    },
+    {
+      "case": "full",
+      "seconds": 24.1,
+      "ok": true,
+      "code": 0,
+      "log": "qa\\audit\\full\\full.log"
+    },
+    {
+      "case": "desk5",
+      "seconds": 10,
+      "ok": true,
+      "code": 0,
+      "log": "qa\\audit\\full\\desk5.log"
+    },
+    {
+      "case": "desk5:3",
+      "seconds": 42.1,
+      "ok": true,
+      "code": 0,
+      "log": "qa\\audit\\full\\desk5_3.log"
+    },
+    {
+      "case": "return",
+      "seconds": 23.9,
+      "ok": true,
+      "code": 0,
+      "log": "qa\\audit\\full\\return.log"
+    },
+    {
+      "case": "return:3",
+      "seconds": 52.7,
+      "ok": true,
+      "code": 0,
+      "log": "qa\\audit\\full\\return_3.log"
+    },
+    {
+      "case": "attempts",
+      "ok": true,
+      "log": "qa/audit/full/attempts.log"
+    }
+  ]
+}

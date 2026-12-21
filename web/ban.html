@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="vi">
+<head>
+ <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+ <meta name="theme-color" content="#0b1722">
+ <title>CE124 · Bàn thực hành</title>
+ <link rel="stylesheet" href="assets/studio.css">
+ <link rel="icon" href="assets/icon.svg">
+</head>
+<body class="desk">
+<header class="mast">
+ <a class="logo" href="index.html" title="Về danh sách 5 lab"><img src="assets/icon.svg" alt=""><span><strong>CE124 <i>/</i> <b id="labname">LAB</b></strong><small>Cre: Nguyễn Trung Kiên</small></span></a>
+ <nav id="views" aria-label="Góc nhìn"></nav>
+ <div class="extras"><button data-act="help" title="Cách dùng" class="help">?</button><button data-act="resources" id="refbtn">Tư liệu</button><button data-act="sheet" class="outlineMint">Phiếu đo</button><button data-act="exam" class="primary" id="exam">Thi thử</button></div>
+</header>
+<div id="subbar">
+ <div class="pickers"><select class="combo" id="circuit" aria-label="Chọn mạch"></select><select class="combo" id="unit" aria-label="Chọn bài đo"></select><select class="combo" id="step" aria-label="Chọn phép đo"></select></div>
+ <div class="modePicker"><button data-act="demo" id="demobtn">Xem mẫu</button><button data-act="labels" id="labelbtn">Nhãn chân</button><button data-act="reset" id="resetbtn" title="Đưa thiết bị về ban đầu, giữ số đã ghi">Làm lại</button><button data-act="side" id="sidebtn" title="Ẩn hoặc hiện hướng dẫn">Hướng dẫn</button></div>
+</div>
+<main id="workspace">
+ <section id="stage" aria-label="Bàn đo">
+  <div id="viewport">
+   <canvas id="canvas" aria-label="Bàn thực hành tương tác. Chọn dây bên dưới rồi bấm tên chân trên KIT."></canvas>
+   <div id="marks"></div><div id="tip" hidden></div>
+   <div class="camera"><button data-act="zin" aria-label="Phóng to">+</button><button data-act="homeview" aria-label="Căn lại góc nhìn">⌂</button><button data-act="zout" aria-label="Thu nhỏ">−</button><button data-act="full" title="Toàn màn hình" aria-label="Toàn màn hình">⛶</button></div>
+   <div id="instrument" class="float"></div>
+   <div id="loading"><div class="spinner"></div><strong>Đang chuẩn bị bàn đo…</strong><a href="?flat=1" id="rescue">Chuyển sang bàn 2D</a></div>
+   <div id="note" role="status"></div>
+  </div>
+  <div id="controls"></div>
+ </section>
+ <aside id="guide">
+  <div class="heading"><div><small class="eyebrow" id="mode">TỰ LUYỆN</small><h2 id="curName"></h2></div><button data-act="side" aria-label="Đóng hướng dẫn" class="icon">×</button></div>
+  <div class="bar"><div id="progress"></div></div>
+  <div id="objective"></div><div id="check"></div>
+  <div id="answer"></div><div id="footGuide"></div>
+ </aside>
+</main>
+<footer>
+ <div class="hintbar"><span id="next" aria-live="polite"></span><div><button id="writeNow" data-act="writeNow" hidden class="primary">Ghi số</button><button id="unarm" data-act="cancel">Hủy chọn</button><button data-act="undo" id="undobtn" title="Hoàn tác dây vừa đổi">↶ Dây</button><button data-act="lift" id="liftbtn">Nhấc hai que</button><button data-act="clear">Tháo dây</button></div></div>
+ <div id="dock"></div>
+</footer>
+<canvas hidden id="trace" width="584" height="580"></canvas>
+<dialog id="dialog"><div class="modalTop"><h2 id="modalTitle"></h2><button class="close" data-act="close">Đóng ×</button></div><section id="modalBody"></section></dialog>
+<noscript>Hãy bật JavaScript để sử dụng bàn đo.</noscript>
+<script src="js/config.js"></script>
+<script>
+const query=new URLSearchParams(location.search);
+const numLab=Math.max(1,Math.min(4,parseInt(query.get('lab'))||1));
+let flatMode=query.get('flat')==='1';
+if(!flatMode){try{let c=document.createElement('canvas').getContext('webgl2');flatMode=!c;if(c)c.getExtension('WEBGL_lose_context')?.loseContext()}catch{flatMode=true}}
+const fallbackLink='ban.html?lab='+numLab+'&flat=1';
+document.querySelector('#rescue').href=fallbackLink;
+let s=document.createElement('script');s.src=flatMode?'js/flat.js':'js/bench.js';s.onerror=()=>document.querySelector('#loading strong').textContent='Không đọc được mã ứng dụng. Hãy giải nén cả thư mục trước khi mở web.';document.body.append(s);
+</script>
+</body></html>

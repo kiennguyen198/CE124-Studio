@@ -1,0 +1,247 @@
+[
+  {
+    "case": "build",
+    "seconds": 0.5,
+    "ok": true,
+    "code": 0,
+    "log": "qa\\audit\\qa\\build.log"
+  },
+  {
+    "case": "models",
+    "seconds": 0.1,
+    "ok": true,
+    "code": 0,
+    "log": "qa\\audit\\qa\\models.log"
+  },
+  {
+    "case": "science",
+    "seconds": 11,
+    "ok": true,
+    "code": 0,
+    "log": "qa\\audit\\qa\\science.log"
+  },
+  {
+    "case": "pairs",
+    "seconds": 0.5,
+    "ok": true,
+    "code": 0,
+    "log": "qa\\audit\\qa\\pairs.log"
+  },
+  {
+    "case": "all",
+    "seconds": 9.7,
+    "ok": true,
+    "code": 0,
+    "log": "qa\\audit\\qa\\all.log"
+  },
+  {
+    "case": "freeze",
+    "seconds": 6,
+    "ok": true,
+    "code": 0,
+    "log": "qa\\audit\\qa\\freeze.log"
+  },
+  {
+    "case": "edge",
+    "seconds": 24.4,
+    "ok": true,
+    "code": 0,
+    "log": "qa\\audit\\qa\\edge.log"
+  },
+  {
+    "case": "logic5",
+    "seconds": 3.8,
+    "ok": true,
+    "code": 0,
+    "log": "qa\\audit\\qa\\logic5.log"
+  },
+  {
+    "case": "logic5:3",
+    "seconds": 5.5,
+    "ok": true,
+    "code": 0,
+    "log": "qa\\audit\\qa\\logic5_3.log"
+  },
+  {
+    "case": "lab5",
+    "seconds": 22.3,
+    "ok": true,
+    "code": 0,
+    "log": "qa\\audit\\qa\\lab5.log"
+  },
+  {
+    "case": "lab5:3",
+    "seconds": 7.7,
+    "ok": true,
+    "code": 0,
+    "log": "qa\\audit\\qa\\lab5_3.log"
+  },
+  {
+    "case": "hits5",
+    "seconds": 17.2,
+    "ok": true,
+    "code": 0,
+    "log": "qa\\audit\\qa\\hits5.log"
+  },
+  {
+    "case": "hits5:3",
+    "seconds": 11.4,
+    "ok": true,
+    "code": 0,
+    "log": "qa\\audit\\qa\\hits5_3.log"
+  },
+  {
+    "case": "walk",
+    "seconds": 30.2,
+    "ok": true,
+    "code": 0,
+    "log": "qa\\audit\\qa\\walk.log"
+  },
+  {
+    "case": "walk:o",
+    "seconds": 27.2,
+    "ok": true,
+    "code": 0,
+    "log": "qa\\audit\\qa\\walk_o.log"
+  },
+  {
+    "case": "walk:3",
+    "seconds": 52.6,
+    "ok": true,
+    "code": 0,
+    "log": "qa\\audit\\qa\\walk_3.log"
+  },
+  {
+    "case": "walk:3o",
+    "seconds": 53.7,
+    "ok": true,
+    "code": 0,
+    "log": "qa\\audit\\qa\\walk_3o.log"
+  },
+  {
+    "case": "lab1:q",
+    "seconds": 20.9,
+    "ok": true,
+    "code": 0,
+    "log": "qa\\audit\\qa\\lab1_q.log"
+  },
+  {
+    "case": "lab1:3q",
+    "seconds": 71.6,
+    "ok": true,
+    "code": 0,
+    "log": "qa\\audit\\qa\\lab1_3q.log"
+  },
+  {
+    "case": "silkscreen:f",
+    "seconds": 9.6,
+    "ok": true,
+    "code": 0,
+    "log": "qa\\audit\\qa\\silkscreen_f.log"
+  },
+  {
+    "case": "silkscreen",
+    "seconds": 37.3,
+    "ok": true,
+    "code": 0,
+    "log": "qa\\audit\\qa\\silkscreen.log"
+  },
+  {
+    "case": "compare",
+    "seconds": 29.2,
+    "ok": true,
+    "code": 0,
+    "log": "qa\\audit\\qa\\compare.log"
+  },
+  {
+    "case": "compare:3",
+    "seconds": 29.9,
+    "ok": true,
+    "code": 0,
+    "log": "qa\\audit\\qa\\compare_3.log"
+  },
+  {
+    "case": "hits",
+    "seconds": 48.1,
+    "ok": true,
+    "code": 0,
+    "log": "qa\\audit\\qa\\hits.log"
+  },
+  {
+    "case": "upgrade",
+    "seconds": 6.3,
+    "ok": true,
+    "code": 0,
+    "log": "qa\\audit\\qa\\upgrade.log"
+  },
+  {
+    "case": "prep",
+    "seconds": 16.9,
+    "ok": true,
+    "code": 0,
+    "log": "qa\\audit\\qa\\prep.log"
+  },
+  {
+    "case": "actions",
+    "seconds": 29,
+    "ok": true,
+    "code": 0,
+    "log": "qa\\audit\\qa\\actions.log"
+  },
+  {
+    "case": "actions:3",
+    "seconds": 96.8,
+    "ok": true,
+    "code": 0,
+    "log": "qa\\audit\\qa\\actions_3.log"
+  },
+  {
+    "case": "full",
+    "seconds": 26.2,
+    "ok": true,
+    "code": 0,
+    "log": "qa\\audit\\qa\\full.log"
+  },
+  {
+    "case": "full:3",
+    "seconds": 59.6,
+    "ok": true,
+    "code": 0,
+    "log": "qa\\audit\\qa\\full_3.log"
+  },
+  {
+    "case": "desk5:s",
+    "seconds": 8.7,
+    "ok": true,
+    "code": 0,
+    "log": "qa\\audit\\qa\\desk5_s.log"
+  },
+  {
+    "case": "desk5",
+    "seconds": 17.1,
+    "ok": true,
+    "code": 0,
+    "log": "qa\\audit\\qa\\desk5.log"
+  },
+  {
+    "case": "desk5:3",
+    "seconds": 59.3,
+    "ok": true,
+    "code": 0,
+    "log": "qa\\audit\\qa\\desk5_3.log"
+  },
+  {
+    "case": "bounds:f",
+    "seconds": 46.7,
+    "ok": true,
+    "code": 0,
+    "log": "qa\\audit\\qa\\bounds_f.log"
+  },
+  {
+    "case": "bounds:3",
+    "seconds": 34.2,
+    "ok": true,
+    "code": 0,
+    "log": "qa\\audit\\qa\\bounds_3.log"
+  }
+]

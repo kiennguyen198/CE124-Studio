@@ -1,0 +1,57 @@
+[
+  {
+    "name": "01-Pha-va-dau-offset.mp4",
+    "frames": 864,
+    "seconds": 36.0
+  },
+  {
+    "name": "02-Chon-offset.mp4",
+    "frames": 576,
+    "seconds": 24.0
+  },
+  {
+    "name": "03-Do-Vpp-va-do-loi.mp4",
+    "frames": 2755,
+    "seconds": 114.8
+  },
+  {
+    "name": "04a-Khong-dao.mp4",
+    "frames": 144,
+    "seconds": 6.0
+  },
+  {
+    "name": "04b-Khong-dao.mp4",
+    "frames": 782,
+    "seconds": 32.6
+  },
+  {
+    "name": "05-Output-va-kiem-tra-song.mp4",
+    "frames": 1344,
+    "seconds": 56.0
+  },
+  {
+    "name": "06-Giai-thich-nguon-don.mp4",
+    "frames": 4080,
+    "seconds": 170.0
+  },
+  {
+    "name": "07-Nhan-biet-xen-dinh.mp4",
+    "frames": 1991,
+    "seconds": 83.0
+  },
+  {
+    "name": "lab3-1.mp4",
+    "frames": 10315,
+    "seconds": 515.75
+  },
+  {
+    "name": "lab3-2.mp4",
+    "frames": 9109,
+    "seconds": 455.45
+  },
+  {
+    "name": "lab4-1.mp4",
+    "frames": 13196,
+    "seconds": 659.8
+  }
+]

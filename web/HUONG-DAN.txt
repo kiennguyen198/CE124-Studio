@@ -1,0 +1,81 @@
+CE124  /  LAB 01–05  •  BÀN THỰC HÀNH ĐIỆN TỬ
+Cre: Nguyễn Trung Kiên
+
+MỞ TRÊN MÁY TÍNH
+1. Giải nén toàn bộ thư mục. Giữ nguyên các thư mục assets, js và resources.
+2. Mở index.html bằng Chrome hoặc Edge. Bạn có thể dùng web khi không có mạng.
+3. Chọn một lab. Bấm logo CE124 ở góc trên trái để về danh sách.
+   Nếu máy chậm, đánh dấu “Bàn 2D cho cả 5 lab” ở trang đầu. Khi không tạo
+   được WebGL 2, trình duyệt tự chọn bàn 2D. Hai chế độ dùng chung các phép đo.
+
+THỬ NHANH TRONG LAB 1–4
+• Chọn mạch, bài đo và lượt đo ở hàng trên. Bấm “Xem mẫu” để xem cách nối.
+  Bấm “Về tự luyện” để quay lại bàn đang làm.
+• Chọn dây ở thanh dưới rồi bấm chân trên KIT. Bật “Nhãn chân” hoặc dùng
+  “Chọn chân” khi một điểm đo bị khuất. Bấm dấu ? để xem cách dùng từng thiết bị.
+• Bấm “Ảnh thật” dưới KIT hoặc “Đối chiếu KIT” trong Tư liệu để xem ảnh thật
+  cạnh bản dựng. Bấm “Toàn KIT” để tìm vùng màu xanh. Đóng cửa sổ để đo tiếp.
+• Khi dây che linh kiện, bấm “Ẩn dây đo” dưới KIT. Bấm “Hiện dây đo” để xem lại.
+  Các điểm nối và số đo được giữ nguyên.
+• Làm theo các mục trong Hướng dẫn. Khi đủ điều kiện, bấm “Ghi số”, nhập số đọc
+  theo đơn vị cạnh ô rồi xác nhận. Có thể dùng dấu phẩy hoặc dấu chấm thập phân.
+• “Phiếu đo” có bảng kết quả, ghi chú và xuất CSV. Nên xuất trước khi đổi máy,
+  đổi thư mục hoặc xóa dữ liệu trình duyệt.
+• “Ôn nhanh” có công thức và 6 câu tự kiểm tra mỗi lab. “Thi thử” cho luyện
+  có giới hạn thời gian. Lab 3 có thêm 2 mẫu thăm CE theo đề 2025–2026.
+
+ĐO TRÊN KIT LAB 1
+• Chọn nhóm ở menu bên trái để xem đúng vùng đo. Chỉ chân trong nhóm được chọn
+  mới nhận que. Bấm KIT 19 để nhìn toàn mạch hoặc Cắm dây để nhìn gần.
+  Điện trở T1–T12   • Biến trở T13–T15  • Tụ điện T16–T21
+  Diode T22–T25     • MOSFET T26–T31    • Transistor BJT T32–T37
+• T14 là chân giữa biến trở. Với tụ C2, đặt đỏ ở T19 (+) và đen ở T18 (−).
+• Ở thang diode, bấm Đảo que khi đo chiều ngược lại trên cùng cặp chân.
+  Nếu VOM hiện OL, kiểm tra cặp chân và chiều que trước khi nhập OL.
+• MOSFET dùng mô hình tĩnh. Khi đo diode thân, mô hình giữ VGS bằng 0.
+
+THỰC HÀNH LAB 5
+• Bấm “Tự lắp” để bắt đầu. Chọn Hình 1 (đảo) hoặc Hình 2 (không đảo).
+  Ở bước dự đoán, POT = Rf − 100 Ω. Với Ri = 1 kΩ, độ lợi mạch đảo là
+  −Rf/Ri, mạch không đảo là 1 + Rf/Ri. Vout (Vpp) = |A| × Vin (Vpp)
+  khi mạch hoạt động trong vùng tuyến tính.
+• Tắt nguồn KIT và Output, đặt VOM ở Ω. Hai cách đo được tính như nhau
+  nếu chọn đúng cặp chân. Có thể đổi màu que trên cùng cặp khi đo Ω.
+  Hình 1   Đo POT giữa P1 và R1 hoặc P1a. Đo cả Rf giữa P1 và T5.
+  Hình 2   Đo POT giữa P2 và T11 hoặc P2b. Đo cả Rf giữa R4 và T11.
+  Ví dụ Rf = 3 kΩ thì đo riêng POT được 2,9 kΩ. Nhấc cả hai que để khóa POT.
+  Muốn chỉnh lại, bấm “Mở khóa POT”.
+• Chọn Sine, HiZ và đặt đúng Hz, Vpp. Chọn offset để hai đỉnh ngõ ra nằm
+  trong vùng làm việc. Web mô phỏng giới hạn 0 đến 10,5 V với nguồn đơn 12 V.
+  Vào “Thử offset” rồi chọn “Chạm đáy” để so với mức gợi ý. Với 10 thăm mẫu,
+  chấm tím thể hiện kết quả LTspice chạy sẵn. Ở gần giới hạn, mô hình LM358
+  có thể xén sóng sớm hơn đường lý tưởng trên web.
+• “Thử CH1” nối trực tiếp máy phát với kênh 1 của hiện sóng trên bàn ảo.
+  Để dây tín hiệu rời KIT, tắt Output, bấm “Thử CH1”, bật Output rồi bấm
+  Auto Set ở hiện sóng. Khi bước 4 đã đạt, tắt Output và bấm “Rời thử CH1”.
+• Đấu dây theo phiếu, nối J1, bật nguồn KIT rồi bật Output. Dùng Auto Set
+  và chọn Measure → Pk-Pk cho CH1 và CH2. Hệ số mỗi đầu dò phải khớp
+  cài đặt Probe của chính kênh đó. STOP giữ ảnh. Bấm Run để thu tín hiệu mới.
+• Sau bước 6, điền Vin và Vout theo Vpp dương. Điền A có dấu âm khi đảo pha,
+  dấu dương khi cùng pha. Dùng “Lưu sóng” để lưu ảnh.
+• Có thể bấm tên nhóm dây phía dưới để mở nhanh bảng điều khiển thiết bị.
+  Dùng “Chọn chân” nếu khó bấm vào mạch. Bấm “Làm lại” để đặt lại bài hiện tại.
+
+LƯU TIẾN ĐỘ
+• Tiến độ tự luyện được lưu trong trình duyệt nếu cho phép lưu dữ liệu.
+  Nên dùng cùng trình duyệt, cùng thư mục. Thi thử có đồng hồ riêng và
+  không thay thế bàn tự luyện. Tải lại trang không tiếp tục lượt thi đang chạy.
+• Lab 1–4 có thể xuất CSV. Lab 5 có thể lưu ảnh sóng. LTspice chạy riêng.
+  Các phép đo trên web dùng để luyện thao tác, không thay thế số đo trên KIT.
+
+TƯ LIỆU
+• Lab 1–4 có ảnh, sơ đồ và chú thích trong mục Tư liệu.
+• Bản đầy đủ có 2 video tại Lab 3, 1 video tại Lab 4 và 8 clip tại Lab 5.
+  Ở Lab 3 và 4, mở mục Ảnh và video rồi chọn mốc muốn xem.
+  Ở Lab 5, bấm Video thầy. Giữ thư mục Video cạnh index.html.
+• Lab 5 dùng lại hai mạch op-amp. Để chạy riêng mô phỏng LTspice, giải nén gói
+  CE124-Lab5-LM358.zip trong resources và mở tệp .asc bằng LTspice.
+
+Các số trên bàn là kết quả của mô hình gần đúng, có thể khác KIT thực tế.
+Hãy ghi riêng số liệu mô phỏng và số liệu thực đo. Đây là bản ôn tập cá nhân.
+Xem lại quyền chia sẻ ảnh và video lớp trước khi đăng công khai.

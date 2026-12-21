@@ -1,0 +1,12 @@
+node_modules/
+research/
+*.zip
+!web/**/*.zip
+!web/*.zip
+qa/*
+!qa/*.cjs
+!qa/*.py
+!qa/*.js
+!qa/*.mjs
+__pycache__/
+.env*

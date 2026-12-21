@@ -1,0 +1,56 @@
+{
+  "first_attempts": 2,
+  "first_failures": [],
+  "passed": 7,
+  "checks": [
+    {
+      "case": "dialog",
+      "seconds": 9.5,
+      "ok": true,
+      "code": 0,
+      "log": "qa\\audit\\edge\\dialog.log"
+    },
+    {
+      "case": "touch",
+      "seconds": 22.6,
+      "ok": true,
+      "code": 0,
+      "log": "qa\\audit\\edge\\touch.log"
+    },
+    {
+      "case": "portable",
+      "seconds": 13.1,
+      "ok": true,
+      "code": 0,
+      "log": "qa\\audit\\edge\\portable.log"
+    },
+    {
+      "case": "actions",
+      "seconds": 14.3,
+      "ok": true,
+      "code": 0,
+      "log": "qa\\audit\\edge\\actions.log"
+    },
+    {
+      "case": "desk5:st",
+      "seconds": 6.5,
+      "ok": true,
+      "code": 0,
+      "log": "qa\\audit\\edge\\desk5_st.log"
+    },
+    {
+      "case": "edge",
+      "seconds": 10.6,
+      "ok": true,
+      "code": 0,
+      "log": "qa\\audit\\edge\\edge.log"
+    },
+    {
+      "case": "media",
+      "seconds": 19.1,
+      "ok": true,
+      "code": 0,
+      "log": "qa\\audit\\edge\\media.log"
+    }
+  ]
+}

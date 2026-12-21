@@ -1,0 +1,11 @@
+PASS thăm 1 R1–P1 VOM · 2.900 kΩ Vpp 1 3 A -3
+PASS thăm 2 R4–T11 VOM · 3.000 kΩ Vpp 1 4 A 4
+PASS thăm 3 P1–T5 VOM · 2.000 kΩ Vpp 1.5 3 A -2
+PASS thăm 4 T11–P2 VOM · 900 Ω Vpp 2 4 A 2
+PASS thăm 5 P1–R1 VOM · 3.900 kΩ Vpp 0.6 2.4 A -4
+PASS thăm 6 R4–T11 VOM · 2.000 kΩ Vpp 1 3 A 3
+PASS thăm 7 T5–P1 VOM · 500.0 Ω Vpp 2 1 A -0.5
+PASS thăm 8 P2–T11 VOM · 400.0 Ω Vpp 2 3 A 1.5
+PASS thăm 9 P1–R1 VOM · 900 Ω Vpp 2 2 A -1
+PASS thăm 10 T11–R4 VOM · 4.000 kΩ Vpp 0.8 4 A 5
+Submitted via UI all 10 tickets
