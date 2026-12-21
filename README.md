@@ -6,11 +6,15 @@ Mình làm sản phẩm này bằng vibe coding để các bạn khóa sau có t
 
 Bạn có thể tập cắm dây trên KIT, chọn thang đo trên đồng hồ vạn năng (VOM), cài máy phát sóng, đọc tín hiệu trên máy hiện sóng và tự kiểm tra phiếu đo.
 
-[**Tải bản thực hành**](https://github.com/kiennguyen198/CE124-Studio/releases/latest) · [Hướng dẫn sử dụng](web/HUONG-DAN.txt) · [Kết quả kiểm thử](Kiem-thu-CE124.md)
+[**Mở bàn thực hành trực tuyến**](https://kiennguyen198.github.io/CE124-Studio/) · [Tải bản ngoại tuyến](https://github.com/kiennguyen198/CE124-Studio/releases/latest) · [Hướng dẫn sử dụng](web/HUONG-DAN.txt) · [Kết quả kiểm thử](Kiem-thu-CE124.md)
 
 ![Giao diện bàn thực hành CE124 Studio](Xem-truoc.jpg)
 
-## Cách mở trên máy tính
+## Học trực tuyến
+
+Mở [CE124 Studio](https://kiennguyen198.github.io/CE124-Studio/) trên Chrome hoặc Edge rồi chọn lab. Bạn có thể thực hành ngay trên trình duyệt mà không cần tải gói ZIP.
+
+## Dùng ngoại tuyến trên máy tính
 
 1. Vào **Releases**, tìm mục **Assets** và tải một trong hai gói bên dưới.
 2. Giải nén toàn bộ gói rồi mở `CE124-Lab01-05/index.html` bằng Chrome hoặc Edge. Nếu đã tải mã nguồn, mở `web/index.html`.
