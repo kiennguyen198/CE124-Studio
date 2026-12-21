@@ -17,7 +17,8 @@ write('lab5-extra.html',read('src/lab5/extra.html'));
 write('assets/extra.css',read('src/lab5/extra.css'));
 esbuild.buildSync({entryPoints:['src/lab5/extra.js'],bundle:true,platform:'browser',format:'iife',target:'es2020',minify:!userTest,legalComments:'none',outfile:out+'js/extra.js'});
 // Images and original HTML are immutable. Rebuild Lab 5 from its matching source.
-let old=read('engine/Lab5-original.html');
+let old=read('engine/Lab5-original.html')
+ .replace('</title>', '</title><link rel="icon" href="assets/icon.svg">');
 // Reuse the board photo embedded in the original gallery, no external requests.
 const gallery=JSON.parse(old.match(/<script [^>]*id="photoSet"[^>]*>(.*?)<\/script>/s)[1]);
 write('assets/kit5.jpg',Buffer.from(gallery[2].split(',')[1],'base64'));
