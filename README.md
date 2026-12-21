@@ -1,26 +1,53 @@
-# CE124 · Bàn thực hành điện tử
+# CE124 Studio · Bàn thực hành điện tử 3D và 2D
 
 **Cre: Nguyễn Trung Kiên**
 
-Mở [web/index.html](web/index.html) bằng Chrome hoặc Edge, không cần cài đặt hay chạy máy chủ. Đọc [hướng dẫn sử dụng](web/HUONG-DAN.txt) để bắt đầu. Nếu muốn chép sang máy khác, dùng một trong hai gói ZIP trong [GitHub Releases](https://github.com/kiennguyen198/CE124-Studio/releases/latest). Bản không video vẫn kèm ảnh KIT, sơ đồ, ảnh thực hành và các bài mô phỏng.
+Mình làm sản phẩm này bằng vibe coding để các bạn khóa sau có thể tự luyện thực hành CE124 ở nhà, làm quen với thiết bị trước khi lên phòng lab và ôn thi thực hành.
 
-## Nội dung
+Bạn có thể tập cắm dây trên KIT, chọn thang đo trên đồng hồ vạn năng (VOM), cài máy phát sóng, đọc tín hiệu trên máy hiện sóng và tự kiểm tra phiếu đo.
 
-| Lab | Nội dung chính | Bài luyện |
+[**Tải bản thực hành**](https://github.com/kiennguyen198/CE124-Studio/releases/latest) · [Hướng dẫn sử dụng](web/HUONG-DAN.txt) · [Kết quả kiểm thử](Kiem-thu-CE124.md)
+
+![Giao diện bàn thực hành CE124 Studio](Xem-truoc.jpg)
+
+## Cách mở trên máy tính
+
+1. Vào **Releases**, tìm mục **Assets** và tải một trong hai gói bên dưới.
+2. Giải nén toàn bộ gói rồi mở `CE124-Lab01-05/index.html` bằng Chrome hoặc Edge. Nếu đã tải mã nguồn, mở `web/index.html`.
+3. Chọn lab để bắt đầu. Nếu máy không hỗ trợ WebGL 2 hoặc chạy 3D chậm, chọn **Bàn 2D cho cả 5 lab**.
+
+| Gói tải về | Dung lượng | Nội dung |
+| --- | ---: | --- |
+| `CE124-Lab01-05-Day-du.zip` | 360 MiB | Đủ 5 lab, ảnh, mạch LTspice và 11 video hướng dẫn |
+| `CE124-Lab01-05-Khong-video.zip` | 20 MiB | Đủ 5 lab, ảnh và mạch LTspice |
+
+Cả hai bản chạy ngoại tuyến. Bạn chỉ cần cài LTspice nếu muốn chạy riêng [hai mạch LM358 của Lab 5](web/resources/CE124-Lab5-LM358.zip). Hãy giải nén gói mạch trước khi mở tệp `.asc`.
+
+## Nội dung thực hành
+
+### Lab 1–4 · Đo và ghi kết quả
+
+| Lab | Nội dung chính | Lượt đo |
 | --- | --- | ---: |
-| 01 | Điện trở, POT, tụ điện, diode, BJT, MOSFET | 40 |
-| 02 | Zener, Schottky, LED, chỉnh lưu bán kỳ và cầu | 45 |
-| 03 | CE1, CE2, CC, phân cực, dòng qua jumper, khuếch đại AC, hai mẫu đề cũ | 70 |
-| 04 | JFET, khảo sát MOSFET và khuếch đại MOSFET | 43 |
-| 05 | Op-amp đảo và không đảo, đo POT hoặc Rf, thử CH1, đọc Pk-Pk | 10 thăm và đề tự chọn |
+| 01 | Điện trở, biến trở (POT), tụ điện, diode, BJT và MOSFET | 40 |
+| 02 | Diode Zener, Schottky, LED, chỉnh lưu bán kỳ và chỉnh lưu cầu | 45 |
+| 03 | Mạch CE1, CE2 và CC, phân cực, đo dòng qua jumper, khuếch đại AC và hai mẫu đề cũ | 70 |
+| 04 | Khảo sát JFET, MOSFET và mạch khuếch đại MOSFET | 43 |
+| **Tổng** | | **198** |
 
-Lab 1–4 có tổng cộng 198 lượt ghi trên phiếu, bao gồm các điểm khảo sát. Mỗi lab 1–4 có thêm 6 câu tự kiểm tra. Cả bàn 2D và 3D dùng chung bài, mô hình, kiểm tra dây và chấm kết quả. Cả 5 lab có thể chạy ở chế độ 2D khi máy thiếu WebGL 2. Gói LTspice trong web/resources cần giải nén và mở bằng LTspice để chạy.
+Mỗi lượt đo tương ứng với một kết quả cần ghi trên phiếu. Ví dụ, đo cùng một diode theo chiều thuận rồi chiều ngược được tính là hai lượt. Mỗi điểm trên đường đặc tuyến cũng tính một lượt. Ngoài ra, mỗi lab có 6 câu tự kiểm tra kiến thức.
+
+### Lab 5 · Ôn thi thực hành op-amp
+
+Bốc một trong **10 thăm thi thử** hoặc tự đặt thông số cho mạch đảo (Hình 1) và mạch không đảo (Hình 2). Bạn sẽ tập dự đoán độ lợi, chỉnh biến trở, cài sóng sin, thử tín hiệu trên CH1, đấu mạch và đọc điện áp đỉnh–đỉnh (Pk-Pk) của hai kênh để ghi độ lợi có dấu.
+
+Cả hai chế độ 2D và 3D dùng chung mô hình mạch, quy tắc kiểm tra dây và cách chấm phiếu.
 
 ## Đối chiếu linh kiện
 
 Trong Lab 1–4, bấm **Ảnh thật** dưới KIT để xem cùng một vùng trên ảnh chụp và bản dựng 3D. Chọn **Toàn KIT** để xem vị trí vùng đang luyện. Mục **Ảnh và sơ đồ** vẫn cho phép phóng to ảnh nguồn. Nút **Ẩn dây đo** giữ kết nối và chỉ tạm ẩn phần dây trên hình.
 
-## Đo trên KIT Lab 1
+### Đo trên KIT Lab 1
 
 Chọn nhóm ở góc trái để phóng to đúng vùng linh kiện. Các nhãn và danh sách chọn chân đi theo từng nhóm, kể cả khi nhìn toàn bộ KIT.
 
@@ -40,7 +67,10 @@ Khi chỉ đổi chiều đo trên cùng cặp, bấm **Đảo que**. Web giữ 
 - Hướng dẫn thực hành CE124, sơ đồ Rev 1.1, ảnh KIT 0019, ảnh trong báo cáo và video lớp dùng làm tư liệu đối chiếu. Các video trong bản đầy đủ gồm 2 video Lab 3, 1 video Lab 4 và 8 clip Lab 5.
 - Lab 2 mô tả số chân cầu chỉnh lưu theo chữ trên KIT trong ảnh. Đối chiếu lại với board dùng trong buổi học. Hai mẫu thăm Lab 3 dựa trên đề thực hành năm 2025–2026. Những bài luyện còn lại không phải đề chính thức.
 - Mô hình gần đúng dùng để tập thao tác. Không dùng số mô phỏng thay cho số đo trên thiết bị thật. Kiểm thử trên trình duyệt chỉ xác nhận logic và giao diện của ứng dụng.
-- Thư mục web là bản dùng nội bộ. Chỉ đăng công khai ảnh, video lớp và tài liệu khi đã xác nhận quyền chia sẻ. Không chia sẻ thư mục research, các ảnh kiểm thử hay toàn bộ thư mục dự án thay cho bản ZIP.
+- Trước khi chia sẻ công khai, hãy kiểm tra quyền sử dụng ảnh, video lớp và tài liệu đi kèm.
+
+<details>
+<summary><strong>Dành cho người muốn chỉnh sửa và kiểm thử mã nguồn</strong></summary>
 
 ## Chỉnh sửa
 
@@ -55,7 +85,7 @@ Khi chỉ đổi chiều đo trên cùng cặp, bấm **Đảo que**. Web giữ 
 
 ## Dựng và kiểm tra trên máy phát triển
 
-Dùng Node.js với các gói trong package-lock.json. Nếu chưa cài gói, chạy `npm ci`. Các bài kiểm thử trình duyệt dùng Playwright và Google Chrome trên Windows. Đóng gói dùng Python 3.
+Dùng Node.js với các gói trong package-lock.json. Nếu chưa cài gói, chạy `npm ci`. Các bài kiểm thử trình duyệt dùng Playwright và Google Chrome trên Windows. Sau khi chạy `npm ci`, cài thêm Playwright bằng `npm install --no-save --package-lock=false playwright` nếu muốn chạy kiểm thử trình duyệt. Đóng gói dùng Python 3.
 
 ```powershell
 node qa/suite.cjs qa
@@ -76,5 +106,7 @@ Trên máy Windows đã cài Edge, chạy `node qa/suite.cjs edge` để thử r
 Để đối chiếu bảng LM358 trên máy Windows đã cài LTspice, chạy `python -X utf8 qa/ltspice.py`. Chương trình tạo các bản sao trong `qa/audit/lt-run` và kiểm tra 10 cấu hình luyện tập cùng 10 trường hợp đáy sóng chạm 0 V theo lý thuyết. Dùng cờ `--refresh` chỉ khi muốn tạo lại dữ liệu biên trong `src/lab5/spice-edge.js`.
 
 Sau khi sửa hình dạng linh kiện, dựng bản thử bằng `node build.cjs --test --preview` rồi chạy `node qa/kitshots.cjs` với `DIST=qa/work`. Kiểm tra ảnh đối chiếu trong `qa/work/assets/plate1.jpg` đến `plate4.jpg` rồi sao chép bốn ảnh đã duyệt vào `web/assets` để đưa vào bản phát hành. Tệp `src/references.js` xác định các vùng phóng to theo tọa độ KIT.
+
+</details>
 
 Thư viện Three.js đi kèm giấy phép trong [web/THREE-LICENSE.txt](web/THREE-LICENSE.txt).
